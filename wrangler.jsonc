@@ -1,5 +1,8 @@
 {
   "name": "escribania-tocagni",
+  // Cuenta "Neo Nach". El login de wrangler ve varias cuentas y sin esto el
+  // deploy se frena pidiendo elegir una (no es un secreto).
+  "account_id": "0b9fa37fb6f4e91c4c1bf33b77ae1d13",
   // Entrypoint unificado del adapter de Cloudflare (Astro 6+). Maneja tanto
   // `astro dev` como el deploy; NO apuntar a un archivo del build.
   "main": "@astrojs/cloudflare/entrypoints/server",
