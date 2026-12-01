@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { whatsappUrl } from '../data/contacto';
-import FormularioConsulta, { type DatosConsulta } from './FormularioConsulta';
 
 // Un solo transporte para toda la vida del widget.
 const transport = new DefaultChatTransport({ api: '/api/chat' });
@@ -155,13 +154,7 @@ export default function ChatWidget({ sugerencias }: Props) {
                 const texto = m.parts
                   .map((p) => (p.type === 'text' ? p.text : ''))
                   .join('');
-                // El asistente ofrece dejar los datos: se dibuja el formulario
-                // (los argumentos de la herramienta son solo la clasificación).
-                const registro = m.parts.find(
-                  (p): p is typeof p & { input: DatosConsulta } =>
-                    p.type === 'tool-ofrecer_registro' && 'state' in p && p.state === 'output-available',
-                );
-                if (!texto && !registro) return null;
+                if (!texto) return null;
                 return (
                   <div key={m.id} className="space-y-3">
                     {texto && (
@@ -184,7 +177,6 @@ export default function ChatWidget({ sugerencias }: Props) {
                         </div>
                       </div>
                     )}
-                    {registro && <FormularioConsulta datos={registro.input} />}
                   </div>
                 );
               })

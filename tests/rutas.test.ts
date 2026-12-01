@@ -2,9 +2,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// El sitio es `output: "static"`: una ruta del panel o de la API sin `prerender = false`
-// se genera como archivo fijo en el build y en producción deja de funcionar, aunque en
-// `astro dev` ande. Pasó el 2026-10-23 con /api/admin/asistente-accion.
+// El sitio es `output: "static"`: una ruta de la API sin `prerender = false` se genera
+// como archivo fijo en el build y en producción deja de funcionar, aunque en
+// `astro dev` ande. Pasó el 2026-10-23 con una ruta del panel (ya borrado).
 function archivos(dir: string): string[] {
   return readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
@@ -13,10 +13,10 @@ function archivos(dir: string): string[] {
 }
 
 describe('rutas dinámicas', () => {
-  const rutas = [...archivos('src/pages/api'), ...archivos('src/pages/admin')];
+  const rutas = archivos('src/pages/api');
 
   it('hay rutas para revisar', () => {
-    expect(rutas.length).toBeGreaterThan(10);
+    expect(rutas.length).toBeGreaterThan(0);
   });
 
   it.each(rutas)('%s declara prerender = false', (ruta) => {
