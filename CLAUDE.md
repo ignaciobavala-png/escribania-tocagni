@@ -420,9 +420,20 @@ Notarial 56 como credencial.
    reclamada), asi que el plan es: sugerir en Maps "Cerrado permanentemente"
    para la vieja y crear una ficha nueva para Libertador 6328. Reclamarla para
    mudarla no sirve: la verificacion postal iria a Reconquista 365.
-2. **Google Search Console** — para mandar a indexar. El `sitemap.xml` ya esta
-   publicado y listo para enviar.
+2. ~~**Google Search Console**~~: hecho el 2026-12-01. Propiedad de **Dominio**
+   (`escribaniatocagni.com`, cubre apex + `www` + http/https) verificada por DNS
+   via Cloudflare, y `sitemap.xml` enviado. Falta Bing Webmaster Tools (se
+   importa desde Search Console).
 3. ~~`http://` no redirige a `https://`~~: verificado el 2026-12-01, ya da 301.
+
+### Google Analytics
+
+GA4 con ID **`G-DYQK2TZFFC`**, puesto el 2026-12-01 en `Layout.astro` con gtag
+directo (**sin Tag Manager**: se mide una sola cosa; el contenedor `GTM-MXCB83KV`
+que se creo de paso quedo vacio y sin usar). Solo se emite en el build de
+produccion y no en el 404. `gtag` queda en `window` para mandar eventos desde
+otros scripts. La cuenta de Analytics y la de Search Console son del
+desarrollador: **falta sumar a Ines como administradora/propietaria** en las dos.
 
 ### Auditoria SEO del 2026-12-01
 

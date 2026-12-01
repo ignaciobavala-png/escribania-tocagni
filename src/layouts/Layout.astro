@@ -15,6 +15,10 @@ interface Props {
 
 const { title, description, image, noindex = false } = Astro.props;
 
+// ID de medicion de GA4. La cuenta la creo el desarrollador; sumar a Ines como
+// administradora desde Analytics > Administracion de acceso.
+const GA_ID = 'G-DYQK2TZFFC';
+
 // Astro.site sale de astro.config.mjs. El canonical se arma con la ruta actual
 // para que siga funcionando cuando la fase 3 agregue paginas por servicio.
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -72,6 +76,24 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
     <Font cssVariable="--font-playfair" />
 
     <title>{title}</title>
+
+    {/* Google Analytics 4 (2026-12-01). gtag directo, sin Tag Manager: se mide
+        una sola cosa. Solo en el build de produccion y no en el 404, para que
+        ni el dev ni las paginas de error ensucien las metricas. is:inline evita
+        que Astro empaquete el script en /_astro. */}
+    {import.meta.env.PROD && !noindex && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
+        <script is:inline define:vars={{ GA_ID }}>
+          // define:vars envuelve esto en una funcion: gtag va a window para
+          // poder mandar eventos desde otros scripts (p. ej. el chat).
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag('js', new Date());
+          window.gtag('config', GA_ID);
+        </script>
+      </>
+    )}
   </head>
   <body class="font-sans text-neutral-700 bg-neutral-50 antialiased">
     <slot />
