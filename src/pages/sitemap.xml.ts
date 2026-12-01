@@ -1,14 +1,16 @@
-// /sitemap.xml — generado en build para que el lastmod no quede congelado a
-// mano. Cuando la landing se abra en paginas por servicio, aca se suman las
+// /sitemap.xml — el lastmod lo calcula astro.config.mjs (ultimo commit que
+// toco la landing) y llega como constante de build. Cuando la landing se abra en paginas por servicio, aca se suman las
 // URLs nuevas (o se cambia por @astrojs/sitemap).
 import type { APIRoute } from 'astro';
 
 const SITE = 'https://escribaniatocagni.com';
 
+declare const __LANDING_LASTMOD__: string;
+
 export const prerender = true;
 
 export const GET: APIRoute = () => {
-  const lastmod = new Date().toISOString().slice(0, 10);
+  const lastmod = __LANDING_LASTMOD__;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { Font } from 'astro:assets';
 
 interface Props {
   title: string;
@@ -8,9 +9,11 @@ interface Props {
    *  og:image ni twitter:image: una etiqueta que apunta a un archivo
    *  inexistente da una tarjeta rota, que es peor que no tener tarjeta. */
   image?: string;
+  /** Para el 404: noindex y sin canonical (una pagina de error no tiene URL propia). */
+  noindex?: boolean;
 }
 
-const { title, description, image } = Astro.props;
+const { title, description, image, noindex = false } = Astro.props;
 
 // Astro.site sale de astro.config.mjs. El canonical se arma con la ruta actual
 // para que siga funcionando cuando la fase 3 agregue paginas por servicio.
@@ -27,7 +30,7 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
         en Google Discover y resultados enriquecidos). */}
     <meta
       name="robots"
-      content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
+      content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'}
     />
     {/* El banner del hero es el LCP: se pide apenas se parsea el <head>, sin
         esperar a que el CSS de la seccion lo descubra. */}
@@ -41,7 +44,7 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
         del schema en Schema.astro. */}
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#1a2940" />
 
     <meta property="og:type" content="website" />
@@ -61,12 +64,12 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
     <meta name="twitter:description" content={description} />
     {imageUrl && <meta name="twitter:image" content={imageUrl} />}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
+    {/* Fuentes autoalojadas (fonts en astro.config.mjs): se bajan en el build y
+        se sirven desde /_astro/fonts, sin CSS externo que bloquee el render.
+        Se precarga solo Cinzel, que es la del h1. (Auditoria SEO 2026-12-01, M1.) */}
+    <Font cssVariable="--font-cinzel" preload />
+    <Font cssVariable="--font-inter" />
+    <Font cssVariable="--font-playfair" />
 
     <title>{title}</title>
   </head>

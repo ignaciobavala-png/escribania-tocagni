@@ -1,0 +1,236 @@
+{
+  "summary": {
+    "health_score": 75,
+    "business_type": "Local Service (escribanía, CABA)",
+    "audit_date": "2026-12-01",
+    "url": "https://escribaniatocagni.com/",
+    "top_findings": [
+      "Sin ficha de Google Business Profile (aparece el estudio anterior)",
+      "La marca no devuelve el sitio en buscadores; sin Search Console",
+      "El texto visible no nombra Belgrano ni Núñez",
+      "Una sola URL para nueve servicios",
+      "Fuentes de Google bloqueando el render y h1 con opacity 0"
+    ],
+    "quick_wins": [
+      "h1 sin opacity 0 inicial",
+      "404 propio en castellano",
+      "public/_headers con HSTS",
+      "Barrio en el dato de la dirección",
+      "Redirect www -> apex"
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": 82,
+      "what_works": [
+        "301 http->https",
+        "sitemap y robots válidos",
+        "canonical",
+        "404 con status real"
+      ],
+      "findings": [
+        {
+          "title": "Sin cabeceras de seguridad",
+          "severity": "Medium",
+          "description": "Sin HSTS, nosniff, Referrer-Policy ni CSP",
+          "recommendation": "public/_headers"
+        },
+        {
+          "title": "404 genérico de Astro en inglés",
+          "severity": "Medium",
+          "description": "lang=en, '404: Not Found'",
+          "recommendation": "src/pages/404.astro"
+        },
+        {
+          "title": "www duplica con 200",
+          "severity": "Low",
+          "description": "Canonical lo resuelve",
+          "recommendation": "Redirect Rule www->apex"
+        },
+        {
+          "title": "lastmod = fecha de build",
+          "severity": "Low",
+          "description": "Cambia en cada deploy",
+          "recommendation": "Fecha del último commit de la landing"
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": 65,
+      "what_works": [
+        "Autoría y credencial visibles",
+        "FAQ escritas por la escribana"
+      ],
+      "findings": [
+        {
+          "title": "Una sola URL para nueve servicios",
+          "severity": "High",
+          "description": "Sin páginas por trámite",
+          "recommendation": "Páginas por servicio, empezando por 3, contenido validado por Ines"
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": 68,
+      "what_works": [
+        "title y description con rubro y barrios"
+      ],
+      "findings": [
+        {
+          "title": "Barrios ausentes del texto visible",
+          "severity": "High",
+          "description": "Solo en title, description y schema",
+          "recommendation": "Barrio en la dirección y línea de zona en Contacto"
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": 85,
+      "what_works": [
+        "LegalService + Person con credencial",
+        "Catálogo desde servicios.ts"
+      ],
+      "findings": [
+        {
+          "title": "Sin postalCode ni sameAs",
+          "severity": "Low",
+          "description": "",
+          "recommendation": "Confirmar CP; sumar URL de la ficha de Google"
+        },
+        {
+          "title": "FAQPage sin resultado enriquecido",
+          "severity": "Info",
+          "description": "Retirado por Google el 2026-05-07",
+          "recommendation": "Mantener, sin expectativa de SERP"
+        }
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": 75,
+      "what_works": [
+        "Casi sin JS",
+        "Dimensiones en imágenes"
+      ],
+      "findings": [
+        {
+          "title": "No medido",
+          "severity": "Info",
+          "description": "PSI sin cupo, Lighthouse bloqueado en la sesión",
+          "recommendation": "Correr Lighthouse local"
+        },
+        {
+          "title": "Google Fonts bloquea el render",
+          "severity": "Medium",
+          "description": "3 familias, 8 pesos, CSS externo",
+          "recommendation": "Autoalojar con subset y preload"
+        },
+        {
+          "title": "h1 arranca en opacity 0",
+          "severity": "Medium",
+          "description": "Demora el LCP ~1,2 s",
+          "recommendation": "Animar desde 0.01 o solo transform"
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": 80,
+      "what_works": [
+        "llms.txt y llms-full.txt",
+        "Bots de búsqueda permitidos, de entrenamiento bloqueados"
+      ],
+      "findings": [
+        {
+          "title": "Marca sin presencia externa",
+          "severity": "High",
+          "description": "Búsqueda del nombre sin resultados",
+          "recommendation": "Search Console, Bing Webmaster, Business Profile"
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": 80,
+      "what_works": [
+        "alt, width/height, lazy",
+        "og.jpg 1200x630"
+      ],
+      "findings": [
+        {
+          "title": "Retrato de 112 KB en JPEG",
+          "severity": "Low",
+          "description": "",
+          "recommendation": "<Picture> AVIF/WebP"
+        },
+        {
+          "title": "Sin favicon",
+          "severity": "Medium",
+          "description": "Ícono genérico en SERP móvil",
+          "recommendation": "Que Ines elija uno"
+        }
+      ]
+    }
+  ],
+  "local_offsite": [
+    {
+      "title": "Sin ficha de Google Business Profile",
+      "severity": "Critical",
+      "description": "Aparece Marta S. Sengiali, Reconquista 365",
+      "recommendation": "Crear ficha nueva y marcar la vieja como cerrada"
+    }
+  ],
+  "action_plan": {
+    "phases": [
+      {
+        "name": "Fase 1: Críticos",
+        "timeframe": "Semana 1",
+        "items": [
+          "C1 Business Profile",
+          "A1 Search Console + Bing",
+          "A2 Barrio visible"
+        ]
+      },
+      {
+        "name": "Fase 2: Mejoras técnicas",
+        "timeframe": "Semanas 2-3",
+        "items": [
+          "M2",
+          "M5",
+          "M4",
+          "M1",
+          "B2",
+          "B3",
+          "B1"
+        ]
+      },
+      {
+        "name": "Fase 3: Contenido y autoridad",
+        "timeframe": "Mes 2",
+        "items": [
+          "A3 páginas por servicio",
+          "M3 favicon",
+          "B4 schema",
+          "Reseñas"
+        ]
+      },
+      {
+        "name": "Fase 4: Seguimiento",
+        "timeframe": "Continuo",
+        "items": [
+          "Search Console mensual",
+          "Métricas de Business Profile",
+          "Reauditar"
+        ]
+      }
+    ]
+  },
+  "artifacts": {
+    "report": "INFORME.md",
+    "plan": "PLAN-DE-ACCION.md"
+  }
+}

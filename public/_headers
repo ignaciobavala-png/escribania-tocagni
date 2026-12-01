@@ -1,0 +1,12 @@
+# Cabeceras de los archivos estaticos (Workers Static Assets lee este archivo).
+# No alcanza a las rutas que renderiza el Worker (/api/*, /admin/*, el 404).
+# Auditoria SEO 2026-12-01, M4.
+#
+# HSTS sin includeSubDomains ni preload a proposito: es un compromiso dificil de
+# deshacer y no sabemos que subdominios puede necesitar el mail en el futuro.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=()

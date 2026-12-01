@@ -1,0 +1,47 @@
+---
+// Pagina de error propia. Antes salia la de Astro por defecto, en ingles y sin
+// salida a ningun lado. (Auditoria SEO 2026-12-01, M5.)
+import Layout from '../layouts/Layout.astro';
+import { whatsappUrl } from '../data/contacto';
+---
+
+<Layout
+  title="Página no encontrada — Escribanía Tocagni"
+  description="La página que buscás no existe. Volvé al inicio de Escribanía Tocagni o escribinos por WhatsApp."
+  noindex
+>
+  <main class="min-h-screen bg-primary flex items-center px-6 py-16 md:py-20">
+    <div class="max-w-2xl mx-auto text-center">
+      <div class="w-16 h-px bg-accent mx-auto mb-8"></div>
+      <p class="text-accent text-sm tracking-[0.3em] uppercase mb-6">Error 404</p>
+      <h1 class="font-serif text-white text-4xl md:text-5xl tracking-tight mb-6">
+        Esta página no existe
+      </h1>
+      <p class="text-white/60 text-lg leading-relaxed mb-10">
+        Puede que el enlace esté mal escrito o que la página se haya movido.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a
+          href="/"
+          class="inline-flex items-center justify-center bg-accent hover:bg-accent-light text-primary-dark font-medium px-9 py-4 text-base tracking-widest uppercase transition-colors duration-300"
+        >
+          Ir al inicio
+        </a>
+        <a
+          href="/#servicios"
+          class="inline-flex items-center justify-center text-white border border-white/15 hover:border-white/30 font-medium px-9 py-4 text-base tracking-widest uppercase transition-colors duration-300"
+        >
+          Servicios
+        </a>
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener"
+          class="inline-flex items-center justify-center text-white border border-white/15 hover:border-white/30 font-medium px-9 py-4 text-base tracking-widest uppercase transition-colors duration-300"
+        >
+          WhatsApp
+        </a>
+      </div>
+    </div>
+  </main>
+</Layout>

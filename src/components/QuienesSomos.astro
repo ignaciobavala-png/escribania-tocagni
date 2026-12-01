@@ -42,15 +42,23 @@
       */}
       <div class="relative lg:col-span-5 lg:min-h-[420px]">
         <figure class="relative mx-auto w-full max-w-md lg:absolute lg:inset-y-0 lg:right-0 lg:mx-0 lg:w-auto lg:aspect-[3/4]">
-          <img
-            src="/escribana.jpg"
-            alt="Inés Tocagni, escribana titular"
-            width="768"
-            height="1024"
-            loading="lazy"
-            decoding="async"
-            class="w-full h-full aspect-[3/4] object-cover lg:aspect-auto"
-          />
+          {/* AVIF 35 KB / WebP 45 KB contra 112 KB del JPEG. Generados a mano
+              desde escribana.jpg (magick -quality 72 / avifenc -q 55); el JPEG
+              queda como reserva y porque lo usa el schema de Person. Si cambia
+              la foto, regenerar los tres. */}
+          <picture class="contents">
+            <source srcset="/escribana.avif" type="image/avif" />
+            <source srcset="/escribana.webp" type="image/webp" />
+            <img
+              src="/escribana.jpg"
+              alt="Inés Tocagni, escribana titular"
+              width="768"
+              height="1024"
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full aspect-[3/4] object-cover lg:aspect-auto"
+            />
+          </picture>
         </figure>
       </div>
     </div>

@@ -92,14 +92,17 @@ import Header from './Header.astro';
 
 <style>
   /* Entrada de texto: fade + slide sutil, escalonado por animation-delay inline en cada elemento. */
+  /* 0.01 y no 0: Chrome no cuenta un elemento con opacity 0 como candidato a
+     LCP, asi que el h1 recien "pintaba" al terminar la animacion (~1,2 s).
+     A simple vista 0.01 es invisible igual. (Auditoria SEO 2026-12-01, M2.) */
   .hero-reveal {
-    opacity: 0;
+    opacity: 0.01;
     animation: hero-reveal-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
   @keyframes hero-reveal-up {
     from {
-      opacity: 0;
+      opacity: 0.01;
       transform: translateY(14px);
     }
     to {

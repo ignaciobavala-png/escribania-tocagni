@@ -126,6 +126,12 @@ cosas y ata el hero con la firma.
 **No extenderla a headings de seccion ni a cuerpo de texto**: esos siguen siendo
 Playfair e Inter. Si Cinzel aparece en un tercer lugar deja de leerse como marca.
 
+**Las fuentes son autoalojadas** (desde el 2026-12-01): se declaran en `fonts` de
+`astro.config.mjs` (proveedor Google, se bajan en el build a `/_astro/fonts`) y se
+inyectan con `<Font>` en `Layout.astro`. `global.css` las usa como
+`var(--font-cinzel)` etc.: un layout nuevo sin `<Font>` se queda sin tipografia. Google entrega un archivo variable por familia (3 woff2 en total), asi
+que sumar pesos no agrega descargas. Solo se precarga Cinzel (la del `h1`).
+
 Detalle: las capitales inscripcionales necesitan aire entre letras o se
 empastan, por eso el `h1` lleva `tracking-[0.08em]`. El tamano quedo en
 `5xl / 6xl / 5rem` (no `8xl` como cuando era Playfair en caja baja: la caja alta
@@ -172,7 +178,8 @@ src/
 ├── data/faqs.ts           → fuente unica de las 10 FAQ (acordeon + corpus del bot)
 ├── data/agente.ts         → buildSystemPrompt() del chatbot
 ├── pages/api/chat.ts      → endpoint on-demand del chat (DeepSeek)
-├── layouts/Layout.astro   → base HTML, meta tags, Open Graph, Google Fonts
+├── layouts/Layout.astro   → base HTML, meta tags, Open Graph, <Font> (prop noindex para el 404)
+├── pages/404.astro        → error propio en castellano (noindex, status 404 real)
 ├── pages/index.astro      → unica pagina (landing single-page)
 └── styles/global.css      → Tailwind v4 + @theme tokens
 ```
@@ -211,7 +218,10 @@ Todos confirmados el 2026-08-04, ya no queda ningun placeholder de contacto.
 
 | Archivo | Origen |
 |---------|--------|
-| `escribana.jpg` | Retrato 768x1024 provisto por el cliente (retocado) |
+| `escribana.jpg` | Retrato 768x1024 provisto por el cliente (retocado). Lo usa el schema de `Person` |
+| `escribana.avif` / `.webp` | Mismo retrato, 35/45 KB contra 112 KB; los sirve el `<picture>` de `QuienesSomos.astro`. Si cambia la foto, regenerar los tres (comando en el comentario) |
+| `_headers` | HSTS (sin `includeSubDomains`), `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`. Solo alcanza a los estaticos; el adapter le suma su `Cache-Control` de `/_astro/*` |
+| `robots.txt` | Solo la linea del `Sitemap`: las reglas las antepone Cloudflare (robots gestionado) |
 | `og.jpg` | Tarjeta social 1200x630, generada (ver abajo) |
 
 **No hay favicon** desde el 2026-08-04: la duena quiere elegir uno y el monograma
@@ -412,11 +422,20 @@ Notarial 56 como credencial.
    mudarla no sirve: la verificacion postal iria a Reconquista 365.
 2. **Google Search Console** — para mandar a indexar. El `sitemap.xml` ya esta
    publicado y listo para enviar.
-3. **En Cloudflare**: `http://` **no redirige** a `https://`. El toggle
-   *Always Use HTTPS* ya no vive en SSL/TLS → Edge Certificates en el panel
-   nuevo: esta en **Rules → Settings**, o se crea con la plantilla de regla
-   "Redirigir de HTTP a HTTPS" sin configurar nada. No tiene equivalente en
-   `wrangler.jsonc`, hay que hacerlo a mano.
+3. ~~`http://` no redirige a `https://`~~: verificado el 2026-12-01, ya da 301.
+
+### Auditoria SEO del 2026-12-01
+
+Informe, plan por fases y datos en `docs/auditoria-seo-2026-12-01/`. Puntaje 75/100
+(rendimiento estimado, sin medir). Lo mas importante, en orden: ficha de Business
+Profile, Search Console + Bing, nombrar el barrio en el texto visible (hoy solo esta en
+title/meta/schema) y paginas por servicio (contenido de Ines). Los arreglos tecnicos
+chicos (h1 con `opacity: 0`, 404 propio, `_headers`, fuentes autoalojadas) estan
+listados en la Fase 2 del plan. **Fase 2 hecha en codigo el 2026-12-01** (h1 con
+`opacity: 0.01`, 404, `_headers`, fuentes autoalojadas, retrato AVIF/WebP, robots,
+`lastmod` del sitemap = ultimo commit que toco la landing, calculado en
+`astro.config.mjs`). Falta solo el redirect `www` → apex, que es una regla en el
+panel de Cloudflare.
 
 ## Chatbot
 
@@ -469,159 +488,14 @@ Referencia: skill `ai-sdk-chatbot-grounded` en brain-data (adaptada de Groq a De
 - ~~Rate limiting sobre `/api/chat`~~: hecho el 2026-10-23 con el binding `LIMITE_CHAT` (15 mensajes por minuto por IP, `wrangler.jsonc`). Falta verificarlo en produccion despues del deploy.
 - Evaluar `session: false` para no provisionar el KV que el adapter crea solo.
 
-## Entorno interno (`/admin`)
+## Panel interno (`/admin`): borrado el 2026-12-01
 
-Rama `automatizacion`. Plan completo en `docs/plan-automatizacion.md`. El sitio
-publico sigue estatico; `/admin/*` y `/api/admin/*` son on-demand y pasan por
-`src/middleware.ts`.
-
-- **Datos**: D1 (binding `DB`), esquema en `migrations/`. Local:
-  `pnpm exec wrangler d1 migrations apply DB --local`.
-- **Login**: Cloudflare Access + tabla `usuarios` (rol `escribana`/`recepcion`).
-  El middleware valida el JWT (`src/lib/access.ts`) y falla cerrado si
-  `ACCESS_TEAM_DOMAIN`/`ACCESS_AUD` (vars de `wrangler.jsonc`) estan vacias.
-  En `astro dev` entra solo como `dev@local`.
-- **Mail**: binding `EMAIL` (Cloudflare Email Sending), siempre via
-  `src/lib/notificar.ts`. No hay API key.
-- **Auditoria**: `src/lib/auditoria.ts`, solo agregar.
-- **Consulta del chat -> ficha -> mail**: el modelo NO recibe datos personales.
-  Llama a la herramienta `ofrecer_registro` (en `api/chat.ts`; solo clasifica:
-  servicio, urgencia, resumen) y el widget dibuja `FormularioConsulta.tsx`, que
-  pide nombre y contacto y los manda directo a `/api/consulta` (publico: campo
-  trampa, tope de 15 fichas/hora, validacion). Ese endpoint crea la ficha
-  (`origen='chat'`), audita y avisa al estudio por mail. Si el mail falla, la
-  ficha queda igual (`aviso_fallido` en auditoria).
-- **PWA**: `public/panel.webmanifest` (fuera de `/admin` a proposito, para que
-  Access no lo bloquee), `public/admin/sw.js` (solo pantalla offline; NO cachea
-  datos de clientes). Dictado: `/api/admin/dictar` (Whisper en Workers AI, sin
-  `initial_prompt`: con audio sin voz devolvia el prompt como si se hubiera dicho).
-- **Excel** (`/admin/excel`): todo en el navegador (`read-excel-file/web-worker`,
-  `write-excel-file/universal`; las variantes sin Web Workers a proposito).
-  `src/lib/importar.ts` es la logica pura, compartida entre la vista previa
-  (cliente) y `api/admin/importar.ts` (servidor, que revalida todo): reconoce
-  columnas por sinonimos, parsea fechas (dd/mm/aaaa, serie de Excel, Date) y
-  omite duplicados (mismo nombre+contacto+detalle, sin distinguir tildes ni
-  mayusculas). **Las fechas se leen con `getUTC*`**: la libreria devuelve
-  medianoche UTC y con la hora local de Argentina (UTC-3) el 25 pasa a ser 24.
-  Tope de 500 filas y 5 MB. Exportar y volver a importar no pierde datos.
-- **Adjuntos**: bucket R2 privado `escribania-tocagni-docs` (binding `DOCS`,
-  creado el 2026-10-22). Se suben de a uno a `/api/admin/fichas/[id]/documentos`
-  (desde Nueva consulta o desde la ficha) y se sirven solo por
-  `/api/admin/documentos/[id]`, detras de Access; cada vista queda en auditoria.
-  Tipos por **extension** (`src/lib/documentos.ts`: pdf, fotos, Word, Excel),
-  tope de 10 MB. No hay borrado a proposito. En `curl` hay que mandar `Origin`
-  (proteccion CSRF de Astro); un navegador lo manda solo.
-- **Expedientes** (`/admin/expedientes`): documentos por carpeta (columna
-  `documentos.categoria`, migracion `0002`). Las categorias, la lista de
-  documentos **sugeridos por servicio** y el clasificador por nombre de archivo
-  viven en `src/data/expediente.ts`. **Las listas por servicio son un borrador
-  mio, no criterio juridico: hay que validarlas con Ines** (la pantalla lo dice).
-  Falta: entidad "cliente" (hoy un expediente = una ficha) y borrado de archivos.
-- **Nueva consulta asistida** (`/admin/nueva`): se cuenta el caso (voz, texto
-  o archivos) y `POST /api/admin/extraer` devuelve la ficha armada (nombre,
-  contacto, trámite, urgencia, resumen). Usa **Workers AI**
-  (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, JSON schema), el mismo servicio
-  que el dictado: los datos del cliente no salen de Cloudflare. Si el modelo
-  falla cae a reglas (`src/lib/extraer.ts`). La salida se valida campo a campo y
-  nunca se guarda sola: la persona confirma. El prompt aclara que pedir un
-  "certificado" dentro de una compraventa no es el servicio 01 (el modelo lo
-  confundia). Estilo compartido del panel en `src/styles/panel.css`.
-- **Contactar a quien consulta**: el campo "Telefono o mail" es texto libre;
-  `src/lib/contacto.ts` lo interpreta y `BotonesContacto.astro` arma WhatsApp
-  (`wa.me/549...` con el 0 y el 15 sacados, igual que pide el sitio publico),
-  mail y "Llamar" (este ultimo solo en telefonos: `tel:` en escritorio dispara
-  `xdg-open` y no hace nada). Si el numero no es un celular reconocible (p. ej.
-  fijo sin codigo de area) no se inventa un WhatsApp: se avisa.
-- **Local**: el binding `EMAIL` se simula (no sale ningun mail; el contenido se
-  guarda en `.wrangler/tmp/email`). `AI` siempre pega a Cloudflare (cobra poco).
-  Typecheck: `pnpm --package=typescript@5 dlx tsc --noEmit` (el build de Astro
-  no chequea tipos).
-- **Recursos en Cloudflare** (cuenta Neo Nach, `CLOUDFLARE_ACCOUNT_ID=0b9fa37f...`;
-  hay tres cuentas, wrangler necesita ese env): D1 `escribania-tocagni` creada y
-  migrada el 2026-10-22; Email Sending habilitado para `escribaniatocagni.com`.
-  Usuarios cargados en remoto: desarrollador (Ignacio) y recepcion
-  (`administracion@`) e Ines (`escribana`, desde el 2026-10-23).
-- **Access: hecho.** App `escribaniatocagni.com` con los destinos `/admin*` y
-  `/api/admin*` (apex y `www`) y la politica "estudio" (Allow por mail:
-  Ignacio, `administracion@`, y `ines.tocagni@gmail.com`, el 2026-10-23). Login con
-  One-time PIN. `ACCESS_TEAM_DOMAIN`/`ACCESS_AUD` ya estan en `wrangler.jsonc`.
-  **Alta de un usuario nuevo = dos pasos**: agregar el mail a la politica de Access
-  y una fila en `usuarios` (D1 remota); con solo uno de los dos no entra.
-  Inés esta cargada en `usuarios` con rol `escribana`.
-- **Asistente del panel** (`components/Asistente.astro`, montado en `AdminLayout`):
-  cajon de chat en todas las pantallas (boton flotante, Ctrl K), con streaming.
-  `api/admin/asistente.ts` arma el prompt con los datos de la pantalla que lee
-  `lib/contexto-asistente.ts` (ficha, vencimientos, turnos; el navegador manda solo
-  la ruta). Usa **Workers AI**: los datos de clientes no salen de Cloudflare. El chat
-  publico usa la API de DeepSeek (la key `DEEPSEEK_API_KEY`) y nunca recibe datos de
-  clientes; **no usar esa key en el panel**: mandaria datos personales a servidores de
-  DeepSeek en China (Ley 25.326, transferencia internacional).
-  - **Modelo: DeepSeek V4.1 Flash en Workers AI** (`src/lib/modelo.ts`, unico lugar
-    donde se elige; lo usan el asistente y Nueva consulta). Elegido el 2026-10-23 con
-    `scripts/comparar-modelos.mjs`: 5/5 acciones bien armadas y 0 de mas, contra Llama
-    3.3 (el anterior) que propuso 9 acciones que nadie pidio, invento ids y fechas.
-    Kimi K2.6 y GLM 5.3 andan bien pero tardan 15-25 s. En Nueva consulta paso de ~8 s
-    a 1.5-3 s. Los modelos nuevos responden con formato OpenAI (`choices`): `textoDe`
-    entiende los dos. El "razonamiento" va apagado (`opcionesDe`) por latencia.
-  - Cada pantalla suma un **directorio de consultas abiertas** (id y nombre), para que
-    "agendale un turno a Carlos" funcione desde Turnos o Vencimientos.
-  - **Puede actuar, pero nunca solo.** El modelo cierra con lineas
-    `ACCION: {json}`; el cliente las convierte en tarjetas "Confirmar/Descartar".
-    `api/admin/asistente-accion.ts` valida (`lib/acciones.ts`) en dos pasos: `prever`
-    describe sin tocar nada y, al confirmar, `ejecutar` vuelve a validar. Un dato de
-    cliente con instrucciones escondidas no mueve nada sin un clic. Acciones: crear
-    consulta, estado, urgencia, tramite, nota, crear/resolver vencimiento,
-    crear/cancelar turno. **No hay borrado, a proposito.** Cada accion queda en
-    auditoria con `via: asistente`.
-  - Si se agrega un tipo de accion hay que tocar tres lugares: el tipo y `validar`/
-    `prever`/`ejecutar` en `lib/acciones.ts` y la lista del prompt en `asistente.ts`.
-  - Formato de las propuestas: `ACCION: tipo=turno_crear; fecha=...; hora=...` (clave=valor).
-    Se paso de JSON a esto porque el modelo escribia mal las comillas y las tarjetas
-    se perdian; el cliente igual acepta JSON si llega.
-  - **Fechas inventadas**: en `turno_crear` y `vencimiento_crear` el modelo debe mandar
-    `cita`, la frase exacta de la persona que dice la fecha/hora. `asistente-accion.ts`
-    la busca en lo que la persona escribio (`dichos`) y si no esta descarta la
-    propuesta. Antes el asistente preguntaba "¿que fecha?" y a la vez proponia un
-    turno inventado (visto en produccion el 2026-10-23).
-  - **Frenos que no dependen del modelo** (`src/lib/propuestas.ts`, con pruebas): lo
-    ultimo que escribio la persona tiene que pedir *ese tipo* de accion ("agregá una
-    nota" no habilita un cambio de estado; reconoce "pasala", "agendale"; "cargados"
-    no cuenta) o ser una confirmacion corta ("dale"). Una pregunta no mueve nada. Se
-    aplican solo al proponer: al confirmar, el clic es el pedido. Si se agregan verbos
-    o tipos de accion, sumarlos en `VERBOS`.
-  - **Vocabulario**: expediente = carpeta de documentos de una consulta (uno por
-    ficha). `contexto-asistente.ts` arma la lista para `/admin/expedientes`; antes el
-    asistente decia "no tengo acceso" porque esa pantalla caia al contexto generico.
-  - **Voz**: el cajon tiene microfono (graba, `/api/admin/dictar`, y envia solo).
-  - En **Nueva consulta** el mismo `extraer.ts` ademas contesta preguntas
-    (`respuesta`) con servicios, FAQ y la lista de documentos de `expediente.ts`.
-  - Las listas de documentos por trámite siguen siendo un **borrador sin validar con
-    Ines**, y ahora el asistente las repite (siempre como "orientativas").
-- **Telefono**: revisado a 390 px con un Chrome simulado (playwright-core contra
-  `astro dev`). Barra inferior de 6 items con etiquetas cortas ("Nueva"), botones
-  de al menos 44 px, boton del asistente circular en movil. **No se probo en un
-  telefono real** (teclado, notch, microfono).
-- **Backups**: D1 tiene Time Travel (restauracion a un punto de los ultimos 30
-  dias: `wrangler d1 time-travel restore`). R2 **no** tiene versionado ni copia:
-  un archivo subido solo vive ahi.
-- **Mail**: sale por Cloudflare Email Sending (`avisos@escribaniatocagni.com`), no
-  por Resend. El DNS esta en Cloudflare aunque el registro del dominio sea otro.
-- **Pruebas** (`pnpm test`, vitest): frenos y lector de propuestas, `validar` de
-  cada accion, importacion de Excel, y que toda ruta de `src/pages/api` y
-  `src/pages/admin` tenga `prerender = false`. Esa ultima existe porque el 2026-10-23
-  una edicion lo borro de `asistente-accion.ts`: en `astro dev` andaba, pero el build
-  la generaba como archivo estatico y en produccion las tarjetas no habrian funcionado.
-  **Correr `pnpm test` antes de cada deploy.**
-- **Fechas**: validar siempre con `esFechaISO` (`lib/fechas.ts`). `Date.parse('2026-02-31')`
-  no falla, la pasa al 3 de marzo: asi se podian guardar turnos y vencimientos en fechas
-  inexistentes (encontrado por las pruebas).
-- **Excel**: el tramite 02 se busca antes que el 01; "certificado de dominio para
-  compraventa" caia como Certificaciones.
-- **Consultas publicas**: `/api/consulta` usa tambien `LIMITE_CHAT` por IP, para que
-  una sola persona no agote el cupo global de 15 por hora.
-- **Pendiente antes de presentarlo**: deploy y prueba en produccion, prueba del
-  login de Ines, mail real del aviso de consulta, listas de documentos validadas
-  por Ines, prueba en telefono real. El proyecto **no tiene tests automaticos**.
+Hubo un entorno interno (turnos, vencimientos, expedientes, asistente con Workers AI,
+D1, R2, Access, mail). Se saco de produccion y de Cloudflare, y el 2026-12-01 se
+borro del repo: **el sitio es solo la landing con su chatbot**. El codigo completo
+quedo en la rama local `panel` (commit `b11ddca`). Con el se fueron el paso
+"chat -> ficha -> mail" (`ofrecer_registro`, `FormularioConsulta.tsx`,
+`/api/consulta`): el chatbot deriva a WhatsApp y mail, como antes del panel.
 
 ## Desarrollo
 
