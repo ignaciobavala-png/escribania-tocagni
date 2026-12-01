@@ -435,6 +435,11 @@ produccion y no en el 404. `gtag` queda en `window` para mandar eventos desde
 otros scripts. La cuenta de Analytics y la de Search Console son del
 desarrollador: **falta sumar a Ines como administradora/propietaria** en las dos.
 
+Verificado el 2026-12-01: Google responde `204` a los `g/collect` y la visita se
+ve en Tiempo real. Para auditarlo sin navegador propio (sin bloqueadores):
+`chromium --headless=new --log-net-log=net.json --virtual-time-budget=15000
+--dump-dom https://escribaniatocagni.com/` y buscar `g/collect` en `net.json`.
+
 ### Auditoria SEO del 2026-12-01
 
 Informe, plan por fases y datos en `docs/auditoria-seo-2026-12-01/`. Puntaje 75/100
