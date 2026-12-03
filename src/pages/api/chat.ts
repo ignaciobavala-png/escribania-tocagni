@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { streamText, convertToModelMessages, type UIMessage } from 'ai';
-import { createDeepSeek } from '@ai-sdk/deepseek';
+import { createWorkersAI } from 'workers-ai-provider';
 import { env } from 'cloudflare:workers';
 import { buildSystemPrompt } from '../../data/agente';
 
@@ -34,12 +34,11 @@ export const POST: APIRoute = async ({ request }) => {
     }
   }
 
-  const apiKey = env.DEEPSEEK_API_KEY;
-  // Si falta la key, se corta aca: sin esto la request "funcionaria" pero el
-  // asistente quedaria mudo sin decir por que.
-  if (!apiKey) {
+  // Sin el binding (p. ej. un wrangler.jsonc sin "ai") se corta aca con un
+  // mensaje explicito, en vez de que el asistente quede mudo.
+  if (!env.AI) {
     return Response.json(
-      { error: 'El asistente no está configurado (falta DEEPSEEK_API_KEY).' },
+      { error: 'El asistente no está configurado (falta el binding AI).' },
       { status: 500 },
     );
   }
@@ -56,18 +55,21 @@ export const POST: APIRoute = async ({ request }) => {
     return Response.json({ error: 'No hay mensajes.' }, { status: 400 });
   }
 
-  const deepseek = createDeepSeek({ apiKey });
+  const workersai = createWorkersAI({ binding: env.AI });
 
   const result = streamText({
-    model: deepseek('deepseek-flash'),
+    // Workers AI (antes DeepSeek directo). Solo en plan Workers Paid.
+    // Sin razonamiento: es un bot de FAQ, ahorra latencia y tokens. DeepSeek
+    // V4.1 en Workers AI solo lo apaga con 'none' (null no alcanza), y los
+    // tipos del provider no lo listan: de ahi el cast.
+    model: workersai('@cf/deepseek-ai/deepseek-v4.1-flash-1017', {
+      reasoning_effort: 'none' as unknown as null,
+    }),
     system: buildSystemPrompt(),
     messages: await convertToModelMessages(messages),
     maxOutputTokens: 700,
-    // Sin "thinking": es un bot de FAQ, no necesita cadena de razonamiento.
-    // Ahorra latencia y tokens; el widget igual lo ignoraria.
-    providerOptions: { deepseek: { thinking: { type: 'disabled' } } },
     onError: ({ error }) => {
-      console.error('[chat] error de DeepSeek:', error);
+      console.error('[chat] error de Workers AI:', error);
     },
   });
 

@@ -44,7 +44,7 @@ de considerar JavaScript (ver el menu movil como ejemplo). El `dist` pesa
 - `@astrojs/react` + `react` / `react-dom` — la isla del chatbot (`ChatWidget.tsx`).
 - `@astrojs/cloudflare` — adapter para la ruta on-demand `/api/chat`. El resto
   de las paginas sigue pre-renderizado a estatico.
-- `ai` + `@ai-sdk/react` + `@ai-sdk/deepseek` — el chat (ver "Chatbot").
+- `ai` + `@ai-sdk/react` + `workers-ai-provider` — el chat (ver "Chatbot").
 
 No removerlas: sin el adapter no hay endpoint y sin React no hay isla.
 
@@ -177,7 +177,7 @@ src/
 ├── data/servicios.ts      → fuente unica de los 9 servicios y las etapas del 09
 ├── data/faqs.ts           → fuente unica de las 10 FAQ (acordeon + corpus del bot)
 ├── data/agente.ts         → buildSystemPrompt() del chatbot
-├── pages/api/chat.ts      → endpoint on-demand del chat (DeepSeek)
+├── pages/api/chat.ts      → endpoint on-demand del chat (Workers AI)
 ├── layouts/Layout.astro   → base HTML, meta tags, Open Graph, <Font> (prop noindex para el 404)
 ├── pages/404.astro        → error propio en castellano (noindex, status 404 real)
 ├── pages/index.astro      → unica pagina (landing single-page)
@@ -221,7 +221,7 @@ Todos confirmados el 2026-08-04, ya no queda ningun placeholder de contacto.
 | `escribana.jpg` | Retrato 768x1024 provisto por el cliente (retocado). Lo usa el schema de `Person` |
 | `escribana.avif` / `.webp` | Mismo retrato, 35/45 KB contra 112 KB; los sirve el `<picture>` de `QuienesSomos.astro`. Si cambia la foto, regenerar los tres (comando en el comentario) |
 | `_headers` | HSTS (sin `includeSubDomains`), `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`. Solo alcanza a los estaticos; el adapter le suma su `Cache-Control` de `/_astro/*` |
-| `robots.txt` | Solo la linea del `Sitemap`: las reglas las antepone Cloudflare (robots gestionado) |
+| `robots.txt` | Solo la linea del `Sitemap`: las reglas las antepone Cloudflare (robots gestionado). Se controlan en el panel: Seguridad → Configuracion → "Politicas de acceso de Crawler y Agent de IA". El 2026-12-03 se paso **Entrenamiento** a Permitir (por el GEO: la escribania quiere que las IA la nombren). **Pendiente: Agentes** sigue en `only_on_ad_pages` y bloquea ChatGPT-User, Claude-User y Perplexity-User; pasarlo a Permitir. No subir un `User-agent: *` propio: Cloudflare antepone el suyo y queda duplicado |
 | `og.jpg` | Tarjeta social 1200x630, generada (ver abajo) |
 
 **No hay favicon** desde el 2026-08-04: la duena quiere elegir uno y el monograma
@@ -460,9 +460,16 @@ Asistente de soporte flotante que responde con la informacion del sitio. **En pr
 
 ### Arquitectura
 
-- Proveedor: **DeepSeek** via AI SDK v7 (`ai` + `@ai-sdk/react` + `@ai-sdk/deepseek`).
-  Modelo: **`deepseek-flash`**. Ojo: DeepSeek retiro los alias `deepseek-chat` y
-  `deepseek-reasoner` (24/07/2026); el vigente es `deepseek-flash`.
+- Proveedor: **Workers AI** (desde el 2026-12-03) via AI SDK v7 (`ai` + `@ai-sdk/react`
+  + `workers-ai-provider`), con el binding `AI` de `wrangler.jsonc`. Modelo:
+  **`@cf/deepseek-ai/deepseek-v4.1-flash-1017`** (solo plan Workers Paid).
+- Antes llamaba a la API de DeepSeek directo con `DEEPSEEK_API_KEY`. El 2026-12-03
+  el bot respondia "No pudimos responder en este momento" porque DeepSeek devolvia
+  error en cada pedido; se paso a Workers AI para no depender de una cuenta y una
+  key externas. El secret viejo puede quedar cargado: ya no se lee.
+- `reasoning_effort: 'none'` apaga el razonamiento. `null` (lo unico que aceptan
+  los tipos del provider) **no alcanza**: el modelo seguia emitiendo
+  `reasoning-delta`. Por eso hay un cast.
 - El sitio sigue **pre-renderizado**: se agrego el adapter de Cloudflare y la
   unica ruta on-demand es `/api/chat` (`export const prerender = false`). No se
   paso a `output: "server"`.
@@ -476,18 +483,18 @@ Asistente de soporte flotante que responde con la informacion del sitio. **En pr
 |---|---|
 | `src/data/faqs.ts` | Las 10 FAQ (fuente unica: acordeon + JSON-LD + corpus del bot) |
 | `src/data/agente.ts` | `buildSystemPrompt()`: arma el prompt desde `servicios`, `faqs` y `contacto` |
-| `src/pages/api/chat.ts` | Endpoint: `streamText` con `deepseek-flash`, topes de historial y largo |
+| `src/pages/api/chat.ts` | Endpoint: `streamText` con Workers AI, topes de historial y largo |
 | `src/components/ChatWidget.tsx` | Isla React: launcher cuadrado + panel, con `useChat` |
 
 El corpus **no se escribe a mano**: sale de los mismos archivos que pintan la
 pagina, asi que el bot no puede decir algo que la web no diga.
 
-### Secret
+### Binding
 
-- Local: `.dev.vars` (gitignored) con `DEEPSEEK_API_KEY=...`. Sin la key, el
-  endpoint devuelve 500 con un mensaje explicito (no queda mudo).
-- Produccion: `wrangler secret put DEEPSEEK_API_KEY` (ya cargado).
-- El endpoint lee la key de `import { env } from 'cloudflare:workers'` (no
+- No hay secret: el modelo corre en la cuenta de Cloudflare. Sin el binding `AI`
+  el endpoint devuelve 500 con un mensaje explicito (no queda mudo).
+- En `astro dev` el binding tambien va contra Cloudflare: **consume y factura**.
+- El endpoint lee `env` de `import { env } from 'cloudflare:workers'` (no
   `Astro.locals.runtime.env`, removido en Astro 6).
 
 ### Dev
@@ -497,7 +504,7 @@ saltear el logger JSON: `ASTRO_DEV_BACKGROUND=1 pnpm dev`. Los scripts `dev`,
 `build` y `preview` corren `wrangler types` primero (genera
 `worker-configuration.d.ts`, gitignored).
 
-Referencia: skill `ai-sdk-chatbot-grounded` en brain-data (adaptada de Groq a DeepSeek).
+Referencia: skills `ai-sdk-chatbot-grounded` y `asistente-workers-ai-directivas` en brain-data.
 
 ### Pendiente
 

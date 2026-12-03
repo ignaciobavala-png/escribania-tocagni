@@ -19,6 +19,9 @@
   ],
   // El bloque `assets` ya no vive aca: con el adapter v14 lo genera el build
   // a partir del output de Astro (ver dist/server/wrangler.json).
+  // Workers AI: el modelo del chatbot (/api/chat) corre dentro de Cloudflare,
+  // sin API key externa. Se factura en la misma cuenta.
+  "ai": { "binding": "AI" },
   // Tope por IP al chat público (/api/chat), que es abierto y paga por uso:
   // 15 mensajes por minuto. Cloudflare cuenta por ubicación, así que es un freno
   // contra abuso, no una cuenta exacta.
