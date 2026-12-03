@@ -1,9 +1,15 @@
 ---
+import { tramites } from '../data/tramites';
+
+// Rutas absolutas (/#seccion) y no solo #seccion: el header tambien va en las
+// paginas de tramite, y desde ahi el ancla sola no encontraria la seccion.
+// En la home el navegador no recarga: es la misma pagina, solo hace scroll.
 const navLinks = [
-  { href: '#quienes-somos', label: 'Quiénes Somos' },
-  { href: '#servicios', label: 'Servicios' },
-  { href: '#preguntas', label: 'Preguntas' },
-  { href: '#contacto', label: 'Contacto' },
+  { href: '/#quienes-somos', label: 'Quiénes Somos' },
+  { href: '/#servicios', label: 'Servicios' },
+  { href: '/tramites/', label: 'Trámites' },
+  { href: '/#preguntas', label: 'Preguntas' },
+  { href: '/#contacto', label: 'Contacto' },
 ];
 ---
 

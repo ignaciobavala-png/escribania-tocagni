@@ -177,6 +177,8 @@ src/
 ├── data/servicios.ts      → fuente unica de los 9 servicios y las etapas del 09
 ├── data/faqs.ts           → fuente unica de las 10 FAQ (acordeon + corpus del bot)
 ├── data/agente.ts         → buildSystemPrompt() del chatbot
+├── data/tramites.ts       → fuente unica de las paginas por tramite
+├── pages/tramites/[...slug].astro → indice /tramites + una pagina por tramite
 ├── pages/api/chat.ts      → endpoint on-demand del chat (Workers AI)
 ├── layouts/Layout.astro   → base HTML, meta tags, Open Graph, <Font> (prop noindex para el 404)
 ├── pages/404.astro        → error propio en castellano (noindex, status 404 real)
@@ -462,6 +464,30 @@ listados en la Fase 2 del plan. **Fase 2 hecha en codigo el 2026-12-01** (h1 con
 `lastmod` del sitemap = ultimo commit que toco la landing, calculado en
 `astro.config.mjs`). Falta solo el redirect `www` → apex, que es una regla en el
 panel de Cloudflare.
+
+### Paginas por tramite (plan del 2026-12-03)
+
+`docs/auditoria-seo-2026-12-03-tramites/`: indice `/tramites` + 13 paginas de tramite en
+5 temas, en 3 olas (la 1: certificacion de firmas, compraventa, vender inmueble heredado,
+viaje de menores). **Una pagina por tramite, no por pregunta** (las preguntas van como `H2`
++ `FAQPage` dentro), **sin paginas por barrio** (doorway). El contenido no lo revisa Ines (ver abajo); la
+implementacion va con `src/data/tramites.ts` como fuente unica.
+
+**Implementado el 2026-12-03, ola 1 publicada.** Objetivo: que Google muestre que la
+escribania hace esos tramites, no armar una guia legal.
+
+- **Ines no va a revisar estas paginas** (decidido el 2026-12-03). Por eso el texto es
+  prudente a proposito: sin precios, sin plazos en dias y sin requisitos que no esten
+  respaldados (sus FAQ o el Colegio de Escribanos). Lo que depende del caso deriva a
+  WhatsApp con presupuesto, como su FAQ 04. **Mantener ese criterio en las olas 2 y 3.**
+- Las preguntas que ya estan en las FAQ se referencian `{ faq: '07' }` y salen
+  textuales; no duplicar el texto.
+- Si queda un `pendiente` en `tramites.ts`, **el build falla**: nunca sale texto a
+  medio escribir.
+- URLs con barra final (`/tramites/x/`): Cloudflare sirve `x/index.html` y redirige
+  la forma sin barra. Canonical, sitemap y enlaces usan todos la forma con barra.
+- Los enlaces del Header pasaron a `/#seccion` (antes `#seccion`) para que funcionen
+  desde las paginas de tramite.
 
 ## Chatbot
 

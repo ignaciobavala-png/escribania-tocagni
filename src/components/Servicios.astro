@@ -1,5 +1,6 @@
 ---
 import { servicios, desarrollo, etapasDesarrollo } from '../data/servicios';
+import { tramitesDeServicio, urlTramite } from '../data/tramites';
 ---
 
 <section id="servicios" class="py-16 md:py-20 px-6 bg-neutral-50">
@@ -33,6 +34,20 @@ import { servicios, desarrollo, etapasDesarrollo } from '../data/servicios';
           <p class="service-desc text-neutral-500 text-base leading-relaxed">
             {s.description}
           </p>
+
+          {/* Enlaces a las paginas por tramite (data/tramites.ts). En
+              produccion solo aparecen los publicados. */}
+          {tramitesDeServicio(s.number).length > 0 && (
+            <ul class="mt-4 space-y-1.5">
+              {tramitesDeServicio(s.number).map((t) => (
+                <li>
+                  <a href={urlTramite(t)} class="text-base text-accent-dark underline underline-offset-4 decoration-accent/40 hover:decoration-accent transition-colors">
+                    {t.nombre} →
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </article>
       ))}
 

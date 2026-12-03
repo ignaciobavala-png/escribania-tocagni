@@ -10,6 +10,7 @@
 
 import { servicios, desarrollo, etapasDesarrollo } from './servicios';
 import { faqs } from './faqs';
+import { tramites, preguntasDe, urlTramite } from './tramites';
 import { phoneDisplay, phoneWhatsapp, email } from './contacto';
 
 export const AGENT_NAME = 'Asistente';
@@ -43,6 +44,19 @@ export function bloqueFaqs(): string {
     .join('\n\n');
 }
 
+// Las paginas por tramite (data/tramites.ts): el bot responde con lo mismo que
+// dice cada pagina y puede compartir su link.
+export function bloqueTramites(): string {
+  const fichas = tramites.map((t) => {
+    const secciones = t.secciones
+      .map((s) => [s.titulo, ...(s.texto ?? []), ...(s.lista ?? []).map((i) => `- ${i}`)].join('\n'))
+      .join('\n');
+    const preguntas = preguntasDe(t).map((p) => `${p.question}\n${p.answer}`).join('\n');
+    return `## ${t.nombre}\nPágina: https://escribaniatocagni.com${urlTramite(t)}\n${t.resumen}\n${secciones}\n${preguntas}`;
+  });
+  return `\n\n[TRÁMITES]\nSi la consulta es sobre uno de estos trámites, podés compartir el link de su página.\n\n${fichas.join('\n\n')}`;
+}
+
 export function buildSystemPrompt(): string {
   return `Sos el asistente virtual de Escribanía Tocagni, la escribanía de Inés
 Tocagni (${REGISTRO}, CABA), con ${TRAYECTORIA}, ubicada en ${DIRECCION}.
@@ -66,7 +80,7 @@ Se atiende con turno previo. Para una respuesta más ágil, recomendá WhatsApp.
 ${bloqueServicios()}
 
 [PREGUNTAS FRECUENTES]
-${bloqueFaqs()}
+${bloqueFaqs()}${bloqueTramites()}
 
 [REGLAS]
 - Hablá en español rioplatense, con voseo ("vos", "podés", "tenés"), en tono

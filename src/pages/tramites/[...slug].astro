@@ -1,0 +1,230 @@
+---
+// Índice de trámites (/tramites) y una página por trámite (/tramites/<slug>).
+// Plan: docs/auditoria-seo-2026-12-03-tramites/INFORME.md
+//
+// Un solo archivo con rest param: el índice es la ruta sin slug.
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Contacto from '../../components/Contacto.astro';
+import ChatWidget from '../../components/ChatWidget.tsx';
+import { preguntasSugeridas, REGISTRO } from '../../data/agente';
+import {
+  tramites,
+  temas,
+  urlTramite,
+  relacionadosDe,
+  preguntasDe,
+  whatsappDe,
+  type Tramite,
+} from '../../data/tramites';
+
+export function getStaticPaths() {
+  return [
+    { params: { slug: undefined }, props: { tramite: undefined } },
+    ...tramites.map((t) => ({ params: { slug: t.slug }, props: { tramite: t } })),
+  ];
+}
+
+const { tramite } = Astro.props as { tramite?: Tramite };
+const site = Astro.site?.origin ?? 'https://escribaniatocagni.com';
+const negocioId = `${site}/#escribania`;
+
+const preguntas = tramite ? preguntasDe(tramite) : [];
+const relacionados = tramite ? relacionadosDe(tramite) : [];
+
+const migas = [
+  { name: 'Inicio', url: `${site}/` },
+  { name: 'Trámites', url: `${site}/tramites/` },
+  ...(tramite ? [{ name: tramite.nombre, url: `${site}${urlTramite(tramite)}` }] : []),
+];
+
+// JSON-LD: Service + BreadcrumbList + FAQPage. El `provider` apunta al @id del
+// negocio que emite Schema.astro en la home: Google une los dos grafos.
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: migas.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.name, item: m.url })),
+    },
+    ...(tramite
+      ? [
+          {
+            '@type': 'Service',
+            '@id': `${site}${urlTramite(tramite)}#servicio`,
+            name: tramite.nombre,
+            description: tramite.resumen,
+            serviceType: tramite.nombre,
+            provider: { '@id': negocioId },
+            areaServed: { '@type': 'City', name: 'Ciudad Autónoma de Buenos Aires' },
+            url: `${site}${urlTramite(tramite)}`,
+          },
+          ...(preguntas.length
+            ? [
+                {
+                  '@type': 'FAQPage',
+                  mainEntity: preguntas.map((p) => ({
+                    '@type': 'Question',
+                    name: p.question,
+                    acceptedAnswer: { '@type': 'Answer', text: p.answer },
+                  })),
+                },
+              ]
+            : []),
+        ]
+      : []),
+  ],
+};
+
+const title = tramite ? tramite.metaTitle : 'Trámites notariales en Belgrano y Núñez — Escribanía Tocagni';
+const description = tramite
+  ? tramite.metaDescription
+  : 'Qué hay que llevar, cuánto tarda y cuánto cuesta cada trámite notarial: certificaciones, compraventas, herencias, poderes y autorizaciones.';
+---
+
+<Layout title={title} description={description} image="/og.jpg">
+  <Header />
+
+  <main>
+    {/* Cabecera navy: el Header es absoluto y blanco, igual que sobre el hero */}
+    <section class="bg-primary px-6 pt-32 md:pt-36 pb-14 md:pb-16">
+      <div class="mx-auto max-w-4xl">
+        <nav aria-label="Migas de pan" class="mb-8 text-sm tracking-widest uppercase text-white/40">
+          <a href="/" class="hover:text-white/70 transition-colors">Inicio</a>
+          <span class="mx-2 text-accent">/</span>
+          {tramite ? (
+            <>
+              <a href="/tramites/" class="hover:text-white/70 transition-colors">Trámites</a>
+              <span class="mx-2 text-accent">/</span>
+              <span class="text-white/60">{tramite.nombre}</span>
+            </>
+          ) : (
+            <span class="text-white/60">Trámites</span>
+          )}
+        </nav>
+
+        <div class="w-16 h-px bg-accent mb-8" />
+
+        {tramite && (
+          <p class="text-sm tracking-[0.3em] uppercase text-white/40 mb-5 font-medium">{tramite.tema}</p>
+        )}
+
+        <h1 class="font-serif text-4xl md:text-5xl text-white leading-tight tracking-tight mb-6">
+          {tramite ? tramite.h1 : 'Trámites notariales en Belgrano y Núñez'}
+        </h1>
+
+        <p class="text-white/70 text-lg leading-relaxed max-w-3xl">
+          {tramite
+            ? tramite.resumen
+            : 'Qué hay que llevar, cuánto tarda y cuánto cuesta cada trámite, explicado por la escribana. Atendemos con turno previo en Av. del Libertador 6328, entre Belgrano y Núñez.'}
+        </p>
+
+        {tramite && (
+          <a
+            href={whatsappDe(tramite)}
+            target="_blank"
+            rel="noopener"
+            class="mt-10 inline-flex items-center justify-center bg-accent hover:bg-accent-light text-primary-dark font-medium px-8 py-4 text-base tracking-widest uppercase transition-colors duration-300"
+          >
+            Consultar por WhatsApp
+          </a>
+        )}
+      </div>
+    </section>
+
+    {tramite ? (
+      <article class="px-6 py-16 md:py-20">
+        <div class="mx-auto max-w-4xl">
+          {tramite.secciones.map((s) => (
+            <section class="mb-12">
+              <h2 class="font-serif text-3xl md:text-4xl text-primary leading-tight tracking-tight mb-5">{s.titulo}</h2>
+              {s.texto?.map((p) => <p class="text-neutral-600 text-lg leading-relaxed mb-4 max-w-3xl">{p}</p>)}
+              {s.lista && (
+                <ul class="max-w-3xl">
+                  {s.lista.map((item) => (
+                    <li class="flex gap-3 py-2.5 border-t border-neutral-200 last:border-b text-neutral-600 text-lg leading-relaxed">
+                      <span class="text-accent" aria-hidden="true">—</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+
+          {preguntas.length > 0 && (
+            <section class="mb-12">
+              <div class="w-16 h-px bg-accent mb-8" />
+              <h2 class="font-serif text-3xl md:text-4xl text-primary leading-tight tracking-tight mb-6">
+                Preguntas frecuentes
+              </h2>
+              {/* Respuestas a la vista, no en acordeón: cada una es un párrafo
+                  autocontenido que Google y las IA pueden citar tal cual. */}
+              {preguntas.map((p) => (
+                <div class="py-6 border-t border-neutral-200 last:border-b">
+                  <h3 class="font-serif text-xl md:text-2xl text-primary leading-snug mb-3">{p.question}</h3>
+                  <p class="text-neutral-600 text-lg leading-relaxed max-w-3xl">{p.answer}</p>
+                </div>
+              ))}
+            </section>
+          )}
+
+          <p class="text-neutral-500 text-base leading-relaxed mb-14">
+            Inés Tocagni, escribana titular, {REGISTRO} (CABA).
+          </p>
+
+          {relacionados.length > 0 && (
+            <nav aria-label="Trámites relacionados" class="border-t border-neutral-200 pt-10">
+              <p class="text-sm tracking-[0.3em] uppercase text-neutral-400 mb-5 font-medium">Trámites relacionados</p>
+              <ul class="grid sm:grid-cols-2 gap-x-8">
+                {relacionados.map((r) => (
+                  <li class="border-b border-neutral-200">
+                    <a href={urlTramite(r)} class="flex items-center justify-between gap-4 py-4 font-serif text-xl text-primary hover:text-accent-dark transition-colors">
+                      {r.nombre}
+                      <span class="text-accent" aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <a href="/tramites/" class="inline-block mt-8 text-base text-accent-dark underline underline-offset-4 decoration-accent/40 hover:decoration-accent">
+                Ver todos los trámites
+              </a>
+            </nav>
+          )}
+        </div>
+      </article>
+    ) : (
+      <section class="px-6 py-16 md:py-20">
+        <div class="mx-auto max-w-4xl">
+          {temas
+            .map((tema) => ({ tema, lista: tramites.filter((t) => t.tema === tema) }))
+            .filter((g) => g.lista.length > 0)
+            .map((g) => (
+              <section class="mb-14">
+                <div class="w-16 h-px bg-accent mb-6" />
+                <h2 class="font-serif text-3xl md:text-4xl text-primary leading-tight tracking-tight mb-6">{g.tema}</h2>
+                <ul>
+                  {g.lista.map((t) => (
+                    <li class="border-t border-neutral-200 last:border-b">
+                      <a href={urlTramite(t)} class="block py-5 group">
+                        <span class="flex items-center justify-between gap-4 font-serif text-2xl text-primary group-hover:text-accent-dark transition-colors">
+                          {t.nombre}
+                          <span class="text-accent" aria-hidden="true">→</span>
+                        </span>
+                        <span class="block mt-2 text-neutral-500 text-base leading-relaxed max-w-3xl">{t.metaDescription}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+        </div>
+      </section>
+    )}
+
+    <Contacto />
+  </main>
+
+  <ChatWidget client:idle sugerencias={preguntasSugeridas} />
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} is:inline />
+</Layout>

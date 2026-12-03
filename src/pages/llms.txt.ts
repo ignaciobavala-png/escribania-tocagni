@@ -7,6 +7,7 @@
 import type { APIRoute } from 'astro';
 import { servicios, desarrollo } from '../data/servicios';
 import { faqs } from '../data/faqs';
+import { tramites, urlTramite } from '../data/tramites';
 import { phoneDisplay, email, whatsappUrl } from '../data/contacto';
 import { TRAYECTORIA, REGISTRO, DIRECCION, HORARIO } from '../data/agente';
 
@@ -41,6 +42,10 @@ export const GET: APIRoute = () => {
     '## Preguntas frecuentes',
     '',
     ...faqs.map((f) => `- ${f.question}`),
+    '',
+    '## Trámites (una página por trámite)',
+    '',
+    ...tramites.map((t) => `- [${t.nombre}](${SITE}${urlTramite(t)}): ${t.resumen}`),
     '',
     '## Enlaces',
     '',
