@@ -39,13 +39,12 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
     {/* El banner del hero es el LCP: se pide apenas se parsea el <head>, sin
         esperar a que el CSS de la seccion lo descubra. */}
     <link rel="preload" as="image" href="/hero-banner.webp" />
-    {/* Sin favicon a proposito (2026-08-04): el monograma ET queda en pausa
-        hasta que la escribana elija uno. Los archivos se borraron de public/
-        —no alcanza con sacar estos <link>, porque el navegador pide igual
-        /favicon.ico por su cuenta y lo usaria—. Estan en el historial de git,
-        se recuperan con: git checkout <commit-anterior> -- public/
-        Al reponerlos hay que volver a poner estas cuatro etiquetas y el `logo`
-        del schema en Schema.astro. */}
+    {/* Monograma ET en Cinzel (la tipografia de la marca), 2026-12-03. Sale de
+        public/favicon.svg; el .ico es para los navegadores que piden
+        /favicon.ico por su cuenta. */}
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={canonical} />}

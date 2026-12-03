@@ -224,17 +224,27 @@ Todos confirmados el 2026-08-04, ya no queda ningun placeholder de contacto.
 | `robots.txt` | Solo la linea del `Sitemap`: las reglas las antepone Cloudflare (robots gestionado). Se controlan en el panel: Seguridad → Configuracion → "Politicas de acceso de Crawler y Agent de IA". El 2026-12-03 se paso **Entrenamiento** a Permitir (por el GEO: la escribania quiere que las IA la nombren). **Pendiente: Agentes** sigue en `only_on_ad_pages` y bloquea ChatGPT-User, Claude-User y Perplexity-User; pasarlo a Permitir. No subir un `User-agent: *` propio: Cloudflare antepone el suyo y queda duplicado |
 | `og.jpg` | Tarjeta social 1200x630, generada (ver abajo) |
 
-**No hay favicon** desde el 2026-08-04: la duena quiere elegir uno y el monograma
-ET quedo en pausa. Se borraron los cinco archivos y las cuatro etiquetas
-`<link rel=icon>`. **Sacar solo las etiquetas no alcanza**: el navegador pide
-`/favicon.ico` por su cuenta y lo usa igual, por eso se borraron los archivos.
+**Favicon: monograma ET en Cinzel** (2026-12-03). Fondo navy cuadrado (sin
+esquinas redondeadas, como el resto del sitio), `ET` en blanco y la regla bronce
+del hero debajo. Hubo un monograma anterior que se saco el 2026-08-04 porque la
+duena queria elegir otro; este lo reemplaza.
 
-Para reponerlos: `git checkout <commit-previo-al-de-remocion> -- public/`, volver
-a poner las cuatro etiquetas en `Layout.astro` y el `logo` en `Schema.astro`.
-Los favicons viejos se derivaron de un PNG de 1254x1254 recortando el monograma
-al 88% del tile (el original tenia ~46% de aire y a 32 px no se leia), con
-`unsharp` en los tamanos chicos; el recorte fue
-`convert origen.png -crop 764x764+258+221`.
+| Archivo | Uso |
+|---|---|
+| `favicon.svg` | Navegadores modernos. Las letras son **trazos**, no `<text>`: no depende de que la fuente cargue |
+| `favicon.ico` | 16/32/48. **El de 16 va sin la regla bronce**: a ese tamano se volvia una mancha gris |
+| `apple-touch-icon.png` | 180x180, iOS |
+| `icon-512.png` | `logo` del schema en `Schema.astro` |
+
+Los contornos de E y T salen del woff2 de Cinzel que baja el build
+(`.astro/fonts/font-cinzel-400-*.woff2`, con fontTools). Despues se rasteriza con
+`rsvg-convert` y el `.ico` se arma con `magick`.
+
+**Foto de perfil de WhatsApp** (fuera del repo, en el Escritorio): `ESCRIBANÍA /
+regla / TOCAGNI` en Cinzel (Escribanía en 400, Tocagni en **600**) y blanco pleno, con las dos palabras al mismo
+ancho (880 de 1080). No copia el hero (Escribanía chica y al 40%): WhatsApp la
+recorta en circulo y la muestra a ~49 px, y a ese tamano "Escribanía" chica no se
+leia. **Revisarla siempre recortada en circulo a 49 px antes de entregar.**
 
 #### `og.jpg` — la tarjeta social
 
