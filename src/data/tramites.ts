@@ -274,6 +274,296 @@ export const tramites: Tramite[] = [
     relacionados: ['certificacion-de-firmas', 'poderes', 'autorizacion-para-conducir'],
     whatsapp: 'Hola, quisiera consultar por una autorización de viaje para un menor.',
   },
+
+  // --- Ola 2 (2026-12-04) ------------------------------------------------------
+
+  {
+    slug: 'donacion-de-inmueble',
+    servicio: '06',
+    tema: 'Inmuebles',
+    nombre: 'Donación de inmueble',
+    h1: 'Donación de un inmueble en vida',
+    metaTitle: 'Donar una propiedad en vida: donación de inmueble — Escribanía Tocagni',
+    metaDescription:
+      'Donación de inmuebles por escritura pública: a hijos, con reserva de usufructo y diferencias con la herencia. Escribanía en Belgrano, CABA.',
+    resumen:
+      'La donación de un inmueble se hace por escritura pública ante escribano. Es una forma de organizar el patrimonio en vida, por ejemplo a favor de los hijos, y puede hacerse con reserva de usufructo para seguir viviendo en la propiedad o cobrando su alquiler. Antes de donar te explicamos cómo impacta en una herencia y en una venta futura.',
+    secciones: [
+      {
+        titulo: '¿Cuándo conviene donar?',
+        lista: [
+          'Para transmitir un inmueble a los hijos u otros familiares en vida.',
+          'Para ordenar el patrimonio familiar y evitar que todo quede para una sucesión.',
+          'Para ayudar a un hijo a acceder a su vivienda.',
+        ],
+        texto: [
+          'No es la única herramienta: según lo que busques, puede convenir más un testamento u otra figura. Lo vemos juntos antes de decidir.',
+        ],
+      },
+      {
+        titulo: 'Donación con reserva de usufructo',
+        texto: [
+          'Quien dona puede reservarse el usufructo: la propiedad pasa a quien recibe la donación, pero quien dona conserva el derecho de usar el inmueble o de cobrar su alquiler mientras viva o durante el plazo que se pacte.',
+        ],
+      },
+      {
+        titulo: '¿Qué hay que llevar?',
+        lista: [
+          'DNI de quien dona y de quien recibe la donación.',
+          'El título de propiedad del inmueble.',
+          'Los datos del estado civil de las partes. Si quien dona está casado, puede hacer falta el asentimiento del cónyuge.',
+        ],
+        texto: ['Con esos datos te enviamos la lista completa para tu caso.'],
+      },
+      {
+        titulo: '¿Cuánto tarda y cuánto cuesta?',
+        texto: [
+          'Como en una compraventa, antes de la firma pedimos los certificados del inmueble y revisamos el título. El costo depende de la valuación del inmueble y de su jurisdicción. Te pasamos un presupuesto con el desglose de honorarios, impuestos y gastos.',
+        ],
+      },
+    ],
+    preguntas: [
+      {
+        question: '¿Qué diferencia hay entre donar un inmueble y dejarlo en herencia?',
+        answer:
+          'La donación transmite el inmueble en vida y por escritura pública; la herencia lo transmite después del fallecimiento, a través de una sucesión o un testamento. La donación a un hijo se considera, en principio, un adelanto de su parte en la herencia. Cuál conviene depende de cada familia: lo analizamos en una consulta.',
+      },
+      {
+        question: '¿Se puede vender después un inmueble recibido por donación?',
+        answer:
+          'Sí. De todas formas, un inmueble donado puede tener particularidades al momento de venderlo o de pedir un crédito con esa garantía. Antes de donar te explicamos cómo puede impactar en una operación futura.',
+      },
+      { faq: '05' },
+      { faq: '06' },
+    ],
+    relacionados: ['testamento', 'escritura-compraventa', 'proteccion-de-la-vivienda'],
+    whatsapp: 'Hola, quisiera consultar por la donación de un inmueble.',
+  },
+
+  {
+    slug: 'poderes',
+    servicio: '03',
+    tema: 'Familia y autorizaciones',
+    nombre: 'Poderes',
+    h1: 'Poderes ante escribano: generales y especiales',
+    metaTitle: 'Poder ante escribano en Belgrano: general o especial — Escribanía Tocagni',
+    metaDescription:
+      'Poderes generales y especiales por escritura pública: para vender, administrar o firmar por otra persona. Cómo se revocan y cómo otorgarlos desde el exterior.',
+    resumen:
+      'Un poder permite que otra persona actúe en tu nombre: para firmar una escritura, administrar bienes o hacer trámites. Lo otorgamos por escritura pública en nuestra escribanía de Av. del Libertador 6328, entre Belgrano y Núñez. Firma solo quien da el poder; la persona apoderada no necesita estar presente.',
+    secciones: [
+      {
+        titulo: '¿Qué tipo de poder necesito?',
+        lista: [
+          'Poder especial: para un acto determinado, por ejemplo vender o comprar un inmueble puntual.',
+          'Poder general: para administrar bienes y hacer trámites en general.',
+          'Poder para juicios: para que un abogado te represente.',
+        ],
+        texto: [
+          'Para actos importantes, como vender un inmueble, el poder tiene que mencionar expresamente esa facultad. Contanos para qué lo necesitás y lo redactamos a la medida.',
+        ],
+      },
+      {
+        titulo: '¿Qué hay que llevar?',
+        lista: [
+          'DNI vigente de quien otorga el poder.',
+          'Nombre completo y número de documento de la persona apoderada.',
+          'Si es para un bien determinado, sus datos: por ejemplo, el título del inmueble o los datos del vehículo.',
+        ],
+      },
+      {
+        titulo: '¿Cuánto tarda y cuánto cuesta?',
+        texto: [
+          'Por lo general, el poder se firma en el turno que coordinamos y se entrega la copia. El valor depende del tipo de poder y de si necesita legalización para usarse en otra jurisdicción o en el exterior. Escribinos y te pasamos el presupuesto.',
+        ],
+      },
+    ],
+    preguntas: [
+      {
+        question: '¿Cómo se revoca un poder?',
+        answer:
+          'Por escritura pública de revocación, que se otorga ante escribano. Conviene además notificar la revocación a la persona apoderada y a quienes hayan recibido el poder, para que no pueda seguir usándolo.',
+      },
+      {
+        question: '¿Puedo dar un poder si estoy en el exterior?',
+        answer:
+          'Sí. Se puede otorgar en el consulado argentino o ante un notario del país donde estés; en este último caso, por lo general, tiene que llevar la apostilla para valer en la Argentina. Antes de firmarlo, escribinos: te decimos qué tiene que decir para que sirva para lo que necesitás.',
+      },
+      {
+        question: '¿El poder vence?',
+        answer:
+          'Termina, entre otros casos, cuando se revoca, cuando se cumple el acto para el que se otorgó o por el fallecimiento de quien lo dio. Algunos organismos y bancos piden además que el poder sea reciente: si lo vas a presentar en uno, consultá antes.',
+      },
+      { faq: '06' },
+    ],
+    relacionados: ['escritura-compraventa', 'vender-inmueble-heredado', 'apostilla-de-la-haya'],
+    whatsapp: 'Hola, quisiera consultar por un poder.',
+  },
+
+  {
+    slug: 'autorizacion-para-conducir',
+    servicio: '03',
+    tema: 'Familia y autorizaciones',
+    nombre: 'Autorización para conducir',
+    h1: 'Autorización para conducir un vehículo',
+    metaTitle: 'Autorización para manejar ante escribano — Escribanía Tocagni',
+    metaDescription:
+      'Autorización notarial para conducir un vehículo que no está a tu nombre, también para salir del país. Qué llevar y cómo se hace. Escribanía en Belgrano.',
+    resumen:
+      'La autorización para conducir permite que otra persona maneje un vehículo que no está a su nombre. La firma el titular ante la escribana, que la certifica. Se usa sobre todo para salir del país con un vehículo ajeno, donde lo habitual es que la pidan certificada por escribano y legalizada.',
+    secciones: [
+      {
+        titulo: '¿Cuándo se necesita?',
+        lista: [
+          'Para salir del país con un vehículo que no está a tu nombre.',
+          'Cuando el titular quiere dejar constancia de quién está autorizado a usar el vehículo.',
+          'Cuando una empresa autoriza a un empleado a manejar un vehículo de la sociedad.',
+        ],
+      },
+      {
+        titulo: '¿Qué hay que llevar?',
+        lista: [
+          'DNI del titular del vehículo (o de todos los titulares, si son varios).',
+          'El título del automotor o la cédula de identificación.',
+          'Nombre completo y número de documento de quien va a conducir.',
+          'Si el titular es una sociedad: el estatuto y la designación vigente de autoridades.',
+        ],
+      },
+      {
+        titulo: '¿Cuánto tarda y cuánto cuesta?',
+        texto: [
+          'La autorización se firma en el turno. Si es para salir del país, después se legaliza: escribinos con la fecha del viaje para coordinar los tiempos. El valor depende de si lleva legalización.',
+        ],
+      },
+    ],
+    preguntas: [
+      {
+        question: '¿Alcanza con la cédula azul o con la autorización digital?',
+        answer:
+          'Para circular dentro del país, la cédula de autorizado o la autorización digital suelen ser suficientes. Para cruzar la frontera con un vehículo ajeno, lo habitual es que pidan la autorización del titular certificada por escribano y legalizada. Los requisitos los fija la Aduana y pueden cambiar: consultanos antes del viaje.',
+      },
+      {
+        question: '¿La autorización puede ser por un plazo determinado?',
+        answer:
+          'Sí. Puede otorgarse para un viaje puntual o por un plazo determinado, y conviene indicar en ella el destino cuando es para salir del país.',
+      },
+      { faq: '01' },
+    ],
+    relacionados: ['autorizacion-de-viaje-menores', 'poderes', 'certificacion-de-firmas'],
+    whatsapp: 'Hola, quisiera consultar por una autorización para conducir.',
+  },
+
+  {
+    slug: 'apostilla-de-la-haya',
+    servicio: '01',
+    tema: 'Firmas y documentos',
+    nombre: 'Apostilla de La Haya',
+    h1: 'Apostilla de La Haya y legalizaciones',
+    metaTitle: 'Apostilla de La Haya en Belgrano: partidas, títulos y poderes — Escribanía Tocagni',
+    metaDescription:
+      'Gestionamos la apostilla de La Haya de documentos que vas a usar en el exterior: partidas, títulos, poderes y certificaciones. Escribanía en Belgrano, CABA.',
+    resumen:
+      'La apostilla de La Haya es el sello que hace valer un documento argentino en otro país que forma parte de la Convención de La Haya. Desde la escribanía gestionamos la apostilla de documentos notariales y te orientamos con partidas, títulos y otros documentos públicos que vas a presentar en el exterior.',
+    secciones: [
+      {
+        titulo: '¿Cuándo se necesita?',
+        lista: [
+          'Para usar en el exterior un poder, una autorización o una firma certificada en la Argentina.',
+          'Para presentar partidas de nacimiento, matrimonio o defunción en otro país.',
+          'Para presentar títulos y certificados de estudio en el exterior.',
+          'Para trámites de ciudadanía, residencia o trabajo fuera del país.',
+        ],
+      },
+      {
+        titulo: 'Apostilla o legalización',
+        texto: [
+          'La apostilla sirve para los países que forman parte de la Convención de La Haya. Para los demás, en cambio, el documento sigue el camino de la legalización, que suele terminar en el consulado del país de destino. Contanos a qué país va y te decimos cuál corresponde.',
+        ],
+      },
+      {
+        titulo: '¿Qué hay que llevar?',
+        texto: [
+          'El documento original que tenés que apostillar y tu DNI. Si el documento todavía no existe, por ejemplo un poder para usar afuera, lo otorgamos y lo apostillamos en el mismo trámite.',
+        ],
+      },
+      {
+        titulo: '¿Cuánto tarda y cuánto cuesta?',
+        texto: [
+          'Depende del tipo de documento y de si necesita pasos previos antes de la apostilla. Escribinos qué documento tenés y para qué país es, y te pasamos tiempos y costo.',
+        ],
+      },
+    ],
+    preguntas: [
+      {
+        question: '¿Todos los documentos se apostillan en el mismo lugar?',
+        answer:
+          'No. Según el documento, la apostilla la coloca el Colegio de Escribanos o la Cancillería, y algunos documentos necesitan antes una legalización previa. Te indicamos qué camino sigue el tuyo.',
+      },
+      {
+        question: '¿La apostilla puede ser digital?',
+        answer:
+          'Para algunos documentos existe la apostilla digital, que se verifica en línea. Conviene confirmar antes que el organismo del país de destino la acepte.',
+      },
+      { faq: '07' },
+    ],
+    relacionados: ['certificacion-de-firmas', 'poderes', 'autorizacion-de-viaje-menores'],
+    whatsapp: 'Hola, quisiera consultar por una apostilla.',
+  },
+
+  {
+    slug: 'constitucion-de-sociedades',
+    servicio: '04',
+    tema: 'Empresas e inversión',
+    nombre: 'Constitución de sociedades',
+    h1: 'Constitución de sociedades: S.A. y S.R.L.',
+    metaTitle: 'Constituir una SRL o SA ante escribano en CABA — Escribanía Tocagni',
+    metaDescription:
+      'Constitución de sociedades anónimas y de responsabilidad limitada: estatuto, escritura, inscripción en IGJ y rúbrica de libros. Escribanía en Belgrano, CABA.',
+    resumen:
+      'Constituimos sociedades anónimas (S.A.) y de responsabilidad limitada (S.R.L.): redactamos el estatuto, otorgamos la escritura constitutiva y seguimos la inscripción en la Inspección General de Justicia (IGJ) o en la jurisdicción que corresponda, hasta la rúbrica de los libros societarios.',
+    secciones: [
+      {
+        titulo: '¿Qué hace la escribanía?',
+        lista: [
+          'Te asesora sobre el tipo societario que conviene para tu proyecto.',
+          'Redacta el estatuto: denominación, objeto, capital, sede y administración.',
+          'Otorga la escritura constitutiva con la firma de los socios.',
+          'Acompaña la inscripción ante la IGJ o la Dirección Provincial de Personas Jurídicas.',
+          'Gestiona la rúbrica de los libros societarios.',
+        ],
+      },
+      {
+        titulo: '¿Qué hay que llevar?',
+        lista: [
+          'DNI y CUIT o CUIL de cada socio, con estado civil, domicilio y profesión.',
+          'Dos o tres opciones de nombre para la sociedad.',
+          'La actividad que va a realizar, el capital y la sede social.',
+          'Quiénes van a integrar la administración o el directorio.',
+        ],
+      },
+      {
+        titulo: '¿Cuánto cuesta?',
+        texto: [
+          'Depende del tipo societario, del capital y de la jurisdicción de inscripción, que fija sus propias tasas. Te pasamos un presupuesto que incluye honorarios, tasas y publicaciones.',
+        ],
+      },
+    ],
+    preguntas: [
+      { faq: '10' },
+      {
+        question: '¿S.A. o S.R.L.: cuál me conviene?',
+        answer:
+          'Depende de la cantidad de socios, de cómo piensan administrar la sociedad y de sus planes a futuro, por ejemplo incorporar inversores. Lo vemos en una consulta antes de redactar el estatuto.',
+      },
+      {
+        question: '¿Hacen también trámites para sociedades ya constituidas?',
+        answer:
+          'Sí: reformas del estatuto, designación de autoridades, cambios de sede, cesión de cuotas, venta de acciones, rúbrica de libros y actas de asamblea, entre otros.',
+      },
+    ],
+    relacionados: ['fideicomisos', 'poderes', 'certificacion-de-firmas'],
+    whatsapp: 'Hola, quisiera consultar por la constitución de una sociedad.',
+  },
 ];
 
 // --- Derivados ---------------------------------------------------------------
