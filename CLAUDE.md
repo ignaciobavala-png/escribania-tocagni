@@ -473,7 +473,7 @@ viaje de menores). **Una pagina por tramite, no por pregunta** (las preguntas va
 + `FAQPage` dentro), **sin paginas por barrio** (doorway). El contenido no lo revisa Ines (ver abajo); la
 implementacion va con `src/data/tramites.ts` como fuente unica.
 
-**Implementado el 2026-12-03, ola 1 publicada. Ola 2 escrita el 2026-12-04** (donacion, poderes, autorizacion para conducir, apostilla, sociedades). Objetivo: que Google muestre que la
+**Implementado el 2026-12-03, ola 1 publicada. Olas 2 y 3 el 2026-12-04** (donacion, poderes, autorizacion para conducir, apostilla, sociedades; testamento, actas, proteccion de la vivienda, fideicomisos). Las 13 paginas del plan estan hechas. Objetivo: que Google muestre que la
 escribania hace esos tramites, no armar una guia legal.
 
 - **Ines no va a revisar estas paginas** (decidido el 2026-12-03). Por eso el texto es

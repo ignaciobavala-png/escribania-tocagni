@@ -564,6 +564,235 @@ export const tramites: Tramite[] = [
     relacionados: ['fideicomisos', 'poderes', 'certificacion-de-firmas'],
     whatsapp: 'Hola, quisiera consultar por la constitución de una sociedad.',
   },
+
+  // --- Ola 3 (2026-12-04) ------------------------------------------------------
+
+  {
+    slug: 'testamento',
+    servicio: '06',
+    tema: 'Herencias y patrimonio',
+    nombre: 'Testamento',
+    h1: 'Testamento ante escribano',
+    metaTitle: 'Hacer un testamento ante escribano en Belgrano — Escribanía Tocagni',
+    metaDescription:
+      'Testamento por escritura pública: cómo se hace, qué diferencia tiene con el ológrafo y qué son los actos de autoprotección. Escribanía en Belgrano, CABA.',
+    resumen:
+      'El testamento por escritura pública se otorga ante la escribana y dos testigos, y queda guardado en su protocolo e inscripto en el registro del Colegio de Escribanos. Así no se pierde, no hay dudas sobre su validez y tus herederos pueden encontrarlo. Se puede modificar o revocar en cualquier momento.',
+    secciones: [
+      {
+        titulo: '¿Para qué sirve un testamento?',
+        lista: [
+          'Para decidir a quién dejar una parte de tus bienes.',
+          'Para hacer legados: un bien determinado a una persona determinada.',
+          'Para ordenar la herencia y evitar conflictos entre herederos.',
+        ],
+        texto: [
+          'Si tenés herederos forzosos (hijos, padres o cónyuge), la ley les reserva una parte de la herencia y solo podés disponer libremente del resto. Te explicamos cómo se aplica a tu familia antes de redactarlo.',
+        ],
+      },
+      {
+        titulo: 'Testamento por escritura o testamento ológrafo',
+        texto: [
+          'El testamento ológrafo es el que se escribe a mano, entero, con fecha y firma de quien lo hace. Es válido, pero puede perderse, aparecer tarde o discutirse. El testamento por escritura pública lo redacta la escribana con vos, se firma ante dos testigos y queda registrado: es la forma más segura de que se cumpla.',
+        ],
+      },
+      {
+        titulo: '¿Qué hay que llevar?',
+        lista: [
+          'DNI vigente.',
+          'Los datos de las personas a las que querés dejar bienes.',
+          'Si querés dejar bienes determinados, sus datos: por ejemplo, el título del inmueble.',
+        ],
+        texto: ['Los testigos los podemos coordinar nosotros.'],
+      },
+      {
+        titulo: '¿Cuánto cuesta?',
+        texto: [
+          'Depende del contenido del testamento. Escribinos y te pasamos el presupuesto. Es un trámite que se hace una vez y se puede actualizar cuando cambie tu situación.',
+        ],
+      },
+    ],
+    preguntas: [
+      {
+        question: '¿Puedo cambiar el testamento después?',
+        answer:
+          'Sí. Un testamento se puede modificar o revocar en cualquier momento, otorgando uno nuevo. Conviene revisarlo cuando cambia la situación familiar o patrimonial.',
+      },
+      {
+        question: '¿Qué es un acto de autoprotección?',
+        answer:
+          'Es una escritura en la que dejás indicado quién querés que te asista o te represente, y qué decisiones de salud o de vida querés que se respeten, si algún día no pudieras decidir por vos. También se inscribe en un registro del Colegio de Escribanos.',
+      },
+      {
+        question: '¿Qué conviene más: donar o hacer un testamento?',
+        answer:
+          'La donación transmite los bienes en vida; el testamento, después del fallecimiento, y se puede cambiar hasta el último momento. Muchas veces se combinan. Lo vemos en una consulta según lo que quieras lograr.',
+      },
+      { faq: '08' },
+    ],
+    relacionados: ['donacion-de-inmueble', 'vender-inmueble-heredado', 'poderes'],
+    whatsapp: 'Hola, quisiera consultar por un testamento.',
+  },
+
+  {
+    slug: 'actas-notariales',
+    servicio: '08',
+    tema: 'Firmas y documentos',
+    nombre: 'Actas notariales',
+    h1: 'Actas notariales de constatación y notificación',
+    metaTitle: 'Acta de constatación notarial en CABA — Escribanía Tocagni',
+    metaDescription:
+      'Actas notariales para constatar mensajes de WhatsApp, páginas web o el estado de un inmueble, y para notificar o intimar. Escribanía en Belgrano, CABA.',
+    resumen:
+      'En un acta notarial la escribana deja constancia de lo que ve y oye: el contenido de una página web, mensajes en un celular, el estado de un inmueble o la entrega de una notificación. Es un instrumento público, por eso sirve como prueba ante un juicio, una aseguradora o la otra parte.',
+    secciones: [
+      {
+        titulo: '¿Qué se puede constatar?',
+        lista: [
+          'Mensajes de WhatsApp, correos o publicaciones en redes, en tu celular o computadora.',
+          'El contenido de una página web en un momento determinado.',
+          'El estado de un inmueble: al entregar o recibir un alquiler, o antes y después de una obra vecina.',
+          'Asambleas, sorteos e inventarios.',
+        ],
+      },
+      {
+        titulo: 'Actas de notificación e intimación',
+        texto: [
+          'La escribana entrega personalmente una nota o una intimación en el domicilio que nos indiques y deja constancia de cómo, cuándo y a quién la entregó. Así queda probado que la otra parte la recibió.',
+        ],
+      },
+      {
+        titulo: '¿Qué hay que llevar?',
+        texto: [
+          'Tu DNI y, según el caso, el dispositivo donde está lo que hay que constatar, la dirección del inmueble o el texto de la notificación. Escribinos antes y te decimos qué preparar.',
+        ],
+      },
+      {
+        titulo: '¿Cuánto tarda y cuánto cuesta?',
+        texto: [
+          'Depende de si el acta se hace en la escribanía o requiere ir a un lugar, y de lo que haya que constatar. Contanos tu caso y te pasamos tiempos y costo.',
+        ],
+      },
+    ],
+    preguntas: [
+      {
+        question: '¿La escribana opina sobre lo que constata?',
+        answer:
+          'No. La escribana deja constancia de lo que percibe, sin calificarlo ni interpretarlo. Lo que se haga después con esa prueba lo define cada persona con su abogado.',
+      },
+      {
+        question: '¿Por qué no alcanza con una captura de pantalla?',
+        answer:
+          'Una captura se puede editar y la otra parte puede discutirla. En el acta, la escribana da fe de que el contenido estaba ahí, en ese momento y en ese dispositivo.',
+      },
+      { faq: '06' },
+      { faq: '01' },
+    ],
+    relacionados: ['certificacion-de-firmas', 'poderes', 'escritura-compraventa'],
+    whatsapp: 'Hola, quisiera consultar por un acta notarial.',
+  },
+
+  {
+    slug: 'proteccion-de-la-vivienda',
+    servicio: '02',
+    tema: 'Inmuebles',
+    nombre: 'Protección de la vivienda',
+    h1: 'Protección de la vivienda (ex bien de familia)',
+    metaTitle: 'Protección de la vivienda (bien de familia) en CABA — Escribanía Tocagni',
+    metaDescription:
+      'Afectación de tu casa al régimen de protección de la vivienda, el ex bien de familia: qué protege, cómo se hace en la escritura y cómo se desafecta para vender.',
+    resumen:
+      'El régimen de protección de la vivienda, que reemplazó al bien de familia, protege la casa donde vivís frente a deudas posteriores a su inscripción, con algunas excepciones que fija la ley. Se puede afectar en la misma escritura de compra o más adelante, y desafectar cuando quieras vender.',
+    secciones: [
+      {
+        titulo: '¿Qué protege y qué no?',
+        texto: [
+          'La vivienda afectada no puede ser ejecutada por deudas posteriores a la inscripción. La protección no alcanza a todas las deudas: por ejemplo, no cubre los impuestos y las expensas del propio inmueble. Te explicamos el alcance para tu caso.',
+        ],
+      },
+      {
+        titulo: '¿Cuándo se hace?',
+        lista: [
+          'En la misma escritura de compra: es el momento más simple, porque se hace en el mismo acto.',
+          'Después, sobre una vivienda que ya es tuya.',
+        ],
+      },
+      {
+        titulo: 'Desafectar para vender',
+        texto: [
+          'Si querés vender o hipotecar una vivienda protegida, según el caso puede hacer falta desafectarla antes o en la misma escritura. Si comprás otra vivienda, en algunos casos la protección se puede trasladar a la nueva. Consultanos antes de firmar el boleto.',
+        ],
+      },
+      {
+        titulo: '¿Qué hay que llevar?',
+        lista: [
+          'DNI de los titulares.',
+          'El título de propiedad.',
+          'Los datos de las personas que viven en la vivienda y se quieren proteger.',
+        ],
+      },
+    ],
+    preguntas: [
+      {
+        question: '¿Tiene costo?',
+        answer:
+          'Si se hace dentro de una escritura de compra, se suma a esa operación. Hecha por separado, depende del caso: escribinos y te pasamos el presupuesto.',
+      },
+      { faq: '04' },
+    ],
+    relacionados: ['escritura-compraventa', 'donacion-de-inmueble', 'testamento'],
+    whatsapp: 'Hola, quisiera consultar por la protección de la vivienda.',
+  },
+
+  {
+    slug: 'fideicomisos',
+    servicio: '07',
+    tema: 'Empresas e inversión',
+    nombre: 'Fideicomisos y desarrollos',
+    h1: 'Fideicomisos inmobiliarios y desarrollos',
+    metaTitle: 'Escribano para fideicomiso inmobiliario en CABA — Escribanía Tocagni',
+    metaDescription:
+      'Acompañamiento notarial de fideicomisos inmobiliarios: constitución, adhesiones, reglamento de propiedad horizontal, escrituración de unidades y extinción.',
+    resumen:
+      'Acompañamos a desarrolladores e inversores en fideicomisos inmobiliarios y desarrollos, desde la compra del terreno hasta la escrituración de las unidades y la extinción del fideicomiso. La intervención de la escribanía desde el inicio evita problemas al momento de escriturar.',
+    secciones: [
+      {
+        titulo: 'Qué hacemos en cada etapa',
+        lista: [
+          'Adquisición del inmueble.',
+          'Estructuración jurídica del proyecto.',
+          'Constitución de sociedades y fideicomisos.',
+          'Adhesiones, boletos y cesiones.',
+          'Reglamentos de Propiedad Horizontal.',
+          'Escrituración de unidades.',
+          'Extinción de fideicomisos.',
+          'Inscripciones registrales.',
+        ],
+      },
+      {
+        titulo: '¿Qué es un fideicomiso inmobiliario?',
+        texto: [
+          'Es un contrato por el que los aportes de inversores y el terreno quedan a nombre de un fiduciario, que los administra para construir y después entregar las unidades. Esos bienes quedan separados del patrimonio de las partes, lo que da seguridad a quienes invierten.',
+        ],
+      },
+      {
+        titulo: 'Si compraste una unidad en un fideicomiso',
+        texto: [
+          'Cuando la obra termina, cada unidad se escritura a nombre de su adquirente. Si sos parte de un fideicomiso y querés saber en qué estado está tu escrituración, escribinos con los datos del proyecto.',
+        ],
+      },
+    ],
+    preguntas: [
+      {
+        question: '¿También intervienen en fideicomisos que no son inmobiliarios?',
+        answer:
+          'Sí. Constituimos, modificamos y extinguimos fideicomisos civiles, por ejemplo para administrar bienes a favor de un familiar.',
+      },
+      { faq: '05' },
+    ],
+    relacionados: ['constitucion-de-sociedades', 'escritura-compraventa', 'testamento'],
+    whatsapp: 'Hola, quisiera consultar por un fideicomiso o un desarrollo inmobiliario.',
+  },
 ];
 
 // --- Derivados ---------------------------------------------------------------
