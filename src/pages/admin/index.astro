@@ -10,18 +10,37 @@ const q = Astro.url.searchParams;
 const estado = esEstado(q.get('estado')) ? q.get('estado')! : null;
 const tramite = esTramite(q.get('tramite')) ? q.get('tramite')! : null;
 const verCerradas = q.get('cerradas') === '1';
+const buscar = (q.get('buscar') ?? '').trim().slice(0, 80);
 
 const filtros: string[] = [];
-const args: string[] = [];
+const args: (string | number)[] = [];
 if (estado) {
   filtros.push('estado = ?');
   args.push(estado);
-} else if (!verCerradas) {
+} else if (!verCerradas && !buscar) {
+  // Al buscar se miran también las cerradas: se busca a alguien puntual.
   filtros.push("estado != 'cerrada'");
 }
 if (tramite) {
   filtros.push('tramite = ?');
   args.push(tramite);
+}
+if (buscar) {
+  // Nombre o contacto por texto; teléfono y número de consulta por dígitos, así
+  // "11 5527-6746", "1155276746" o "Nº 0042" encuentran lo mismo.
+  const texto = `%${buscar.replace(/[\\%_]/g, '\\$&')}%`;
+  const digitos = buscar.replace(/\D/g, '');
+  const partes = ["nombre LIKE ? ESCAPE '\\'", "contacto LIKE ? ESCAPE '\\'"];
+  args.push(texto, texto);
+  if (digitos) {
+    partes.push('numero = ?');
+    args.push(Number(digitos));
+    if (digitos.length >= 4) {
+      partes.push("replace(replace(replace(replace(replace(contacto, ' ', ''), '-', ''), '+', ''), '(', ''), ')', '') LIKE ?");
+      args.push(`%${digitos.slice(-8)}%`); // sin 54, 9 ni 11: el local alcanza
+    }
+  }
+  filtros.push(`(${partes.join(' OR ')})`);
 }
 const where = filtros.length ? `WHERE ${filtros.join(' AND ')}` : '';
 
@@ -104,6 +123,15 @@ const colorEstado: Record<Estado, string> = {
     <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
       <h2 class="font-serif text-2xl text-primary">Consultas con datos</h2>
       <form method="get" class="flex flex-wrap gap-2 text-sm">
+        <input
+          type="search"
+          name="buscar"
+          value={buscar}
+          maxlength="80"
+          placeholder="Nombre, teléfono o Nº"
+          aria-label="Buscar por nombre, teléfono o número de consulta"
+          class="border border-neutral-200 bg-white rounded-full px-4 py-2 w-56"
+        />
         <select name="estado" class="border border-neutral-200 bg-white rounded-full px-4 py-2">
           <option value="">Abiertas</option>
           {Object.entries(ESTADOS).map(([v, t]) => <option value={v} selected={estado === v}>{t}</option>)}
@@ -121,7 +149,7 @@ const colorEstado: Record<Estado, string> = {
 
     {
       consultas.results.length === 0 ? (
-        <p class="text-neutral-400 py-10 text-center border border-dashed border-neutral-300 rounded-2xl">No hay consultas con este filtro.</p>
+        <p class="text-neutral-400 py-10 text-center border border-dashed border-neutral-300 rounded-2xl">{buscar ? `Nada que coincida con “${buscar}”.` : 'No hay consultas con este filtro.'}</p>
       ) : (
         <div class="bg-white border border-neutral-200 divide-y divide-neutral-200 overflow-hidden rounded-2xl shadow-[0_8px_30px_-18px_rgb(26_41_64/0.35)]">
           {consultas.results.map((c) => (

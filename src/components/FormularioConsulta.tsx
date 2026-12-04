@@ -6,6 +6,12 @@ export interface DatosConsulta {
   resumen?: string;
 }
 
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 interface Constancia {
   numero: string;
   creada: string;
@@ -41,6 +47,9 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
       });
       const r = (await res.json().catch(() => ({}))) as Partial<Constancia> & { error?: string };
       if (!res.ok) throw new Error(r.error);
+      // Conversión en GA4: qué páginas y búsquedas traen consultas. gtag solo existe
+      // en producción (Layout.astro), por eso el chequeo.
+      window.gtag?.('event', 'consulta_registrada', { tramite: datos.tramite ?? 'otro' });
       setConstancia({ numero: r.numero ?? '', creada: r.creada ?? new Date().toISOString(), tramite: r.tramite ?? null });
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : 'No pudimos enviarlo. Probá de nuevo o escribinos por WhatsApp.');

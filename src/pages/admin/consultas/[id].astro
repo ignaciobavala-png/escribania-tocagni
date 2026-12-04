@@ -19,7 +19,19 @@ const lineas: LineaTranscript[] = conv?.transcript ? JSON.parse(conv.transcript)
 // Contactar: si es un teléfono, WhatsApp directo (asume Argentina si no trae código de país).
 const digitos = c.contacto.replace(/\D/g, '');
 const esMail = c.contacto.includes('@');
-const wa = !esMail && digitos.length >= 8 ? `https://wa.me/${digitos.startsWith('54') ? digitos : `549${digitos.replace(/^0/, '').replace(/^15/, '')}`}` : null;
+// El mensaje sale ya escrito: saludo por el primer nombre, número de consulta y trámite.
+const primerNombre = c.nombre.trim().split(/\s+/)[0] ?? '';
+// Solo la primera letra en minúscula: "Apostilla de La Haya" no pierde la mayúscula de La Haya.
+const tramiteTexto = nombreTramite(c.tramite);
+const sobre = c.tramite && c.tramite !== 'otro' ? ` sobre ${tramiteTexto[0].toLowerCase()}${tramiteTexto.slice(1)}` : '';
+const mensaje = `Hola ${primerNombre}, te escribimos de Escribanía Tocagni por tu consulta Nº ${numeroConsulta(c.numero)}${sobre}.`;
+const wa =
+  !esMail && digitos.length >= 8
+    ? `https://wa.me/${digitos.startsWith('54') ? digitos : `549${digitos.replace(/^0/, '').replace(/^15/, '')}`}?text=${encodeURIComponent(mensaje)}`
+    : null;
+const mailto = esMail
+  ? `mailto:${c.contacto}?subject=${encodeURIComponent(`Consulta Nº ${numeroConsulta(c.numero)} · Escribanía Tocagni`)}&body=${encodeURIComponent(`${mensaje}\n\n`)}`
+  : null;
 const guardado = Astro.url.searchParams.get('ok') === '1';
 ---
 
@@ -37,7 +49,7 @@ const guardado = Astro.url.searchParams.get('ok') === '1';
       </p>
       <div class="mt-4 flex gap-3">
         {wa && <a href={wa} target="_blank" rel="noopener" class="bg-whatsapp hover:bg-whatsapp-dark text-white rounded-full px-5 py-2 text-sm tracking-wide transition-colors">WhatsApp</a>}
-        {esMail && <a href={`mailto:${c.contacto}`} class="bg-primary hover:bg-primary-light text-white rounded-full px-5 py-2 text-sm tracking-wide transition-colors">Mail</a>}
+        {mailto && <a href={mailto} class="bg-primary hover:bg-primary-light text-white rounded-full px-5 py-2 text-sm tracking-wide transition-colors">Mail</a>}
       </div>
 
       {c.resumen && (

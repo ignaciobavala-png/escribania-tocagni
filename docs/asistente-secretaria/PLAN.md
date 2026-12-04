@@ -77,14 +77,20 @@ trámite ni quién las hizo.
 UI "Mesa de entradas" con constancia numerada). `/privacidad/` sigue siendo
 borrador hasta que Inés la apruebe.
 
-### Para el fin de semana (decidido con Ignacio)
+### Para el fin de semana (decidido con Ignacio) — hecho el 2026-12-04, rama `consultas`
 
 4. **Responder rápido desde el panel**: el botón de WhatsApp de cada consulta
    abre el chat con un mensaje ya escrito ("Hola Juan, te escribimos de
-   Escribanía Tocagni por tu consulta Nº 0042 sobre…"). Hoy abre vacío.
-5. **Buscador en el panel**: por nombre, teléfono o número de consulta.
+   Escribanía Tocagni por tu consulta Nº 0042 sobre…"). **Hecho**; el botón de
+   Mail abre con asunto y el mismo texto.
+5. **Buscador en el panel**: por nombre, teléfono o número de consulta. **Hecho**:
+   el teléfono se compara por los últimos 8 dígitos (da igual si se escribe con
+   +54 9 o sin), y al buscar se incluyen las cerradas.
 6. **Conversión en GA4**: un evento `consulta_registrada` (con el trámite) al
    enviar el formulario, para ver qué páginas y búsquedas traen consultas.
+   **Hecho en código.** Falta marcarlo como *evento clave* en GA4 (Administrar →
+   Eventos clave) una vez que aparezca el primero, y registrar `tramite` como
+   dimensión personalizada para poder cortar por trámite.
 
 ### Después
 
