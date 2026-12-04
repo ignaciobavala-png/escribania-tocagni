@@ -13,7 +13,7 @@
 // Es un bloque de datos, no JavaScript ejecutable: el build sigue emitiendo 0
 // archivos .js.
 import { servicios, desarrollo } from '../data/servicios';
-import { phoneWhatsapp, email } from '../data/contacto';
+import { phoneWhatsapp, email, colegioNominaUrl, registroNotarial, matricula } from '../data/contacto';
 
 const site = Astro.site?.origin ?? 'https://escribaniatocagni.com';
 const negocioId = `${site}/#escribania`;
@@ -118,11 +118,18 @@ const schema = {
       hasCredential: {
         '@type': 'EducationalOccupationalCredential',
         credentialCategory: 'Registro Notarial',
-        identifier: '56',
+        identifier: registroNotarial,
         recognizedBy: {
           '@type': 'Organization',
           name: 'Colegio de Escribanos de la Ciudad de Buenos Aires',
+          url: 'https://www.colegio-escribanos.org.ar/',
         },
+        url: colegioNominaUrl,
+      },
+      identifier: {
+        '@type': 'PropertyValue',
+        name: 'Matrícula profesional (Colegio de Escribanos de CABA)',
+        value: matricula,
       },
     },
   ],

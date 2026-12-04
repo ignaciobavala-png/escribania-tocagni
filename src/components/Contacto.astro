@@ -1,5 +1,5 @@
 ---
-import { phoneDisplay, whatsappUrl, email, mapsUrl } from '../data/contacto';
+import { phoneDisplay, whatsappUrl, email, mapsUrl, colegioNominaUrl } from '../data/contacto';
 
 const contactInfo = [
   {
@@ -132,9 +132,15 @@ const contactInfo = [
         <p class="text-white/25 text-sm tracking-wide">
           &copy; {new Date().getFullYear()} Escribanía Tocagni. Todos los derechos reservados.
         </p>
-        <p class="text-white/15 text-sm tracking-wide">
-          Registro Notarial Nº 56 · C.A.B.A.
-        </p>
+        <a
+          href={colegioNominaUrl}
+          target="_blank"
+          rel="noopener"
+          title="Verificar en la nómina del Colegio de Escribanos (buscar Registro 56)"
+          class="text-white/25 text-sm tracking-wide hover:text-white/60 transition-colors"
+        >
+          Registro Notarial Nº 56 · C.A.B.A. ↗
+        </a>
       </div>
     </div>
   </div>

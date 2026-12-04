@@ -20,3 +20,13 @@ export const whatsappUrl = `https://wa.me/${phoneWhatsapp}?text=${encodeURICompo
 // Direccion confirmada por Ines (2026-09-27): administracion@, no info@.
 export const email = 'administracion@escribaniatocagni.com.ar';
 export const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=-34.5537,-58.4505';
+
+// Nómina pública del Colegio de Escribanos de CABA: es un formulario sin URL
+// por escribano (verificado el 2026-12-04: al buscar, la dirección no cambia),
+// así que se enlaza la búsqueda y se indica el registro a buscar. Inés pidió
+// que el número de registro lleve a su ficha del Colegio, para dar confianza.
+// Su ficha ahí: matrícula 5545, Registro 56, Libertador 6328, barrio Belgrano.
+export const registroNotarial = '56';
+export const matricula = '5545';
+export const colegioNominaUrl =
+  'https://publico2.colegio-escribanos.org.ar:8445/nomina-escribanos-publica/nominas/inicio';

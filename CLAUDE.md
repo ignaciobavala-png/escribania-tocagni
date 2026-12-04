@@ -205,7 +205,7 @@ Todos confirmados el 2026-08-04, ya no queda ningun placeholder de contacto.
   2026-09-27, Ines confirmo `administracion@`) — ojo, `.com.ar` mientras que el
   dominio del sitio es `.com`. **No es un error**: se decidio con Ines, la
   casilla no depende del dominio del sitio. Si rebotan mails, mirar esto primero.
-- Registro Notarial **N° 56** (CABA). Reemplazo a la "Matricula Profesional
+- Registro Notarial **N° 56** (CABA), matricula **5545**. Desde el 2026-12-04 el registro enlaza a la nomina publica del Colegio de Escribanos (pedido de Ines, para dar confianza): es un formulario sin URL por escribano, asi que se enlaza la busqueda y se indica "Registro 56". La matricula va solo en el schema. Su ficha del Colegio ya tiene Libertador 6328 y barrio **Belgrano**. Reemplazo a la "Matricula Profesional
   N° XXXX" que era placeholder.
 - En `Contacto.astro` los datos son enlaces, no texto: direccion → Google Maps,
   telefono → `wa.me`, email → `mailto:`. El numero vive dos veces con formato
