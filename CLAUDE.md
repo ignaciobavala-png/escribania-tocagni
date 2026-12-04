@@ -273,8 +273,9 @@ volver atras). Historia del FAB, por si se repone:
   `--color-whatsapp: #1e6b4f`, mismo matiz pero con el valor bajo del navy.
   La sombra tambien es fria (`rgb(26 41 64 / .55)`), no el gris de un FAB generico.
 - Cuadrado, sin `rounded`: **en toda la pagina no hay una sola esquina redondeada.**
-  (Excepcion deliberada: el widget del chatbot, que usa `rounded-2xl` para
-  sentirse como una caja de chat. El resto del sitio sigue a 90°.)
+  (Excepcion deliberada: la "Mesa de entradas" del chatbot. Se probo a 90° el
+  2026-12-04 y Ignacio pidio algo mas moderno: pildora en el lanzador, panel
+  flotante `rounded-3xl`, tarjetas y campos redondeados. El resto del sitio sigue a 90°.)
 - El mensaje precargado sale de `whatsappMessage` en `data/contacto.ts`.
 - Chocaba con el boton "Ver en el mapa", que estaba `bottom-right` en la franja
   del mapa: **ese boton se movio a `bottom-left`.** Si se agrega otro elemento
@@ -547,7 +548,48 @@ Referencia: skills `ai-sdk-chatbot-grounded` y `asistente-workers-ai-directivas`
 - ~~Rate limiting sobre `/api/chat`~~: hecho el 2026-10-23 con el binding `LIMITE_CHAT` (15 mensajes por minuto por IP, `wrangler.jsonc`). Falta verificarlo en produccion despues del deploy.
 - Evaluar `session: false` para no provisionar el KV que el adapter crea solo.
 
-## Panel interno (`/admin`): borrado el 2026-12-01
+## Asistente secretaria y panel `/admin` (desde el 2026-12-04)
+
+Plan y decisiones: `docs/asistente-secretaria/PLAN.md`. Fase 1 (seguimiento de
+consultas) hecha; fase 2 (archivos en R2) y fase 3 (alicuotas y estimacion)
+pendientes. Las alicuotas las carga la escribania (plantilla
+`docs/asistente-secretaria/alicuotas-plantilla.csv`): **no inventarlas**.
+
+- **D1 `escribania-tocagni`** (binding `DB`, migraciones en `migrations/`):
+  `conversaciones` (todas, anonimas incluidas), `consultas` (las que dejaron
+  datos), `ingresos_fallidos`, `auditoria`. En produccion hay que aplicar las
+  migraciones con `wrangler d1 migrations apply escribania-tocagni --remote`.
+- **Cada conversacion se guarda** (`/api/chat`, `onEnd` + `waitUntil`) con un id
+  por pestana que genera el widget, y se **clasifica por tramite** con una segunda
+  llamada chica al modelo (al 1er mensaje y al 3o y 6o). Los slugs son los de
+  `tramites.ts` + `otro`.
+- **Tool `ofrecer_registro`**: cuando hay interes real el modelo la llama y el
+  widget dibuja `FormularioConsulta.tsx`. Nombre y contacto van directo a
+  `/api/consulta`, **nunca pasan por el modelo**. Pide consentimiento (casilla) y
+  enlaza `/privacidad`, que es un **borrador pendiente de que Ines lo apruebe**.
+- **Login del panel: contrasena compartida**, no Cloudflare Access (decidido con
+  Ignacio). Secrets `ADMIN_PASSWORD` y `SESION_SECRET` (`wrangler secret put`;
+  en local van en `.dev.vars`). Cookie HMAC de 30 dias. Freno: 5 fallos por IP
+  en 15 min y 30 en total por hora (`src/lib/sesion.ts`). **La contrasena no se
+  escribe en el repo.**
+- `src/middleware.ts` protege `/admin/*` y `/api/admin/*` (salvo el ingreso) y
+  les pone `noindex` + `no-store`.
+- **UI "Mesa de entradas"** (2026-12-04): el widget no se presenta como chatbot
+  sino como la recepcion de la escribania. Lanzador minimo: una pildora que dice solo "Iniciar consulta"
+  (la accion; "Mesa de entradas" queda como titulo del panel), panel flotante redondeado en escritorio y pantalla completa en el celular,
+  entradas por intencion (01-04), estado abierto/cerrado segun la hora de Buenos
+  Aires (`src/lib/horario.ts`, sin feriados) y **constancia con numero de consulta**
+  (`consultas.numero`, correlativo). Dice "Asistente automatico": no hacerlo pasar
+  por una persona. Cinzel NO se usa aca (es solo la marca).
+- **Aviso por mail** de cada consulta nueva a `administracion@` (solo esa casilla,
+  decidido el 2026-12-04), desde `avisos@escribaniatocagni.com` con Cloudflare
+  Email Sending (binding `EMAIL`). El dominio ya estaba dado de alta: registros
+  de `cf-bounce.escribaniatocagni.com`. Si el mail falla, la consulta igual se
+  guarda y queda una fila `aviso_fallido` en `auditoria`.
+- Para matar el dev server no usar `pkill -f` con un patron amplio: mata la propia
+  shell del agente. Buscar el pid por puerto (`ss -ltnp | grep :4329`).
+
+## Panel interno anterior: borrado el 2026-12-01
 
 Hubo un entorno interno (turnos, vencimientos, expedientes, asistente con Workers AI,
 D1, R2, Access, mail). Se saco de produccion y de Cloudflare, y el 2026-12-01 se

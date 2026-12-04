@@ -2,23 +2,54 @@ import { useEffect, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { whatsappUrl } from '../data/contacto';
+import { estadoAtencion } from '../lib/horario';
+import FormularioConsulta, { type DatosConsulta } from './FormularioConsulta';
 
-// Un solo transporte para toda la vida del widget.
-const transport = new DefaultChatTransport({ api: '/api/chat' });
+// "Mesa de entradas" (2026-12-04): el asistente deja de presentarse como un
+// chatbot y se presenta como la recepción de la escribanía, que registra la
+// consulta, le pone número y la pasa a la escribana. Mismo lenguaje que el
+// sitio: ángulos rectos, regla bronce, versalitas y números de sección.
 
-// Se ve una vez por sesion de pestana: si ya se descarto (manual, abriendo el
-// chat, o en una visita anterior de esta misma sesion) no vuelve a aparecer.
-const BUBBLE_DISMISSED_KEY = 'tocagni-chat-bubble-dismissed';
+// Id de la conversación: uno por pestaña, para que el panel la registre como
+// una sola aunque se recargue la página. Sin storage, uno por carga.
+const CONVERSACION_KEY = 'tocagni-chat-conversacion';
+function idConversacion(): string {
+  try {
+    const guardado = sessionStorage.getItem(CONVERSACION_KEY);
+    if (guardado) return guardado;
+    const nuevo = crypto.randomUUID();
+    sessionStorage.setItem(CONVERSACION_KEY, nuevo);
+    return nuevo;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
+// Un solo transporte para toda la vida del widget. El cuerpo suma el id de la
+// conversación y la página desde donde se escribe (para medir en el panel).
+const transport = new DefaultChatTransport({
+  api: '/api/chat',
+  body: () => ({ conversacionId: idConversacion(), pagina: location.pathname }),
+});
+
+// Entradas del estado inicial: por intención, como en un mostrador.
+const ENTRADAS = [
+  { titulo: 'Hacer un trámite', mensaje: 'Quiero hacer un trámite.' },
+  { titulo: 'Pedir un presupuesto', mensaje: 'Quiero pedir un presupuesto.' },
+  { titulo: 'Coordinar un turno', mensaje: 'Quiero coordinar un turno.' },
+  { titulo: 'Hacer una pregunta', mensaje: 'Tengo una duda.' },
+];
 
 interface Props {
-  /** Atajos del estado vacío, provistos por el server (data/agente.ts). */
+  /** Preguntas frecuentes del estado inicial, provistas por el server (data/agente.ts). */
   sugerencias: string[];
 }
 
 export default function ChatWidget({ sugerencias }: Props) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [showBubble, setShowBubble] = useState(false);
+  // Se calcula al abrir: en el render del server no hay hora "de la persona".
+  const [atencion, setAtencion] = useState<ReturnType<typeof estadoAtencion> | null>(null);
 
   const { messages, sendMessage, status, error } = useChat({ transport });
   const busy = status === 'submitted' || status === 'streaming';
@@ -26,46 +57,22 @@ export default function ChatWidget({ sugerencias }: Props) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Al abrir, el foco va al input.
-  useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open]);
-
-  // Globito "¿Una consulta?": aparece una vez, con un respiro despues del
-  // primer paint para no competir con el resto de la entrada de la pagina.
-  useEffect(() => {
-    let dismissed = false;
-    try {
-      dismissed = sessionStorage.getItem(BUBBLE_DISMISSED_KEY) === '1';
-    } catch {
-      // Storage bloqueado (ventana privada, etc): el globito se muestra igual.
-    }
-    if (dismissed) return;
-    const t = setTimeout(() => setShowBubble(true), 1200);
-    return () => clearTimeout(t);
-  }, []);
-
-  function dismissBubble() {
-    setShowBubble(false);
-    try {
-      sessionStorage.setItem(BUBBLE_DISMISSED_KEY, '1');
-    } catch {
-      // Sin storage no persiste, pero el estado en memoria ya lo oculta.
-    }
-  }
-
-  // Escape cierra el panel.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
+    setAtencion(estadoAtencion());
+    inputRef.current?.focus();
+    // Escape cierra; en el celular el panel ocupa la pantalla y se bloquea el scroll de fondo.
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const overflow = document.body.style.overflow;
+    if (window.matchMedia('(max-width: 767px)').matches) document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+    };
   }, [open]);
 
-  // La conversación queda pegada abajo mientras llega el stream. Con el estado
-  // vacío NO se scrollea: si no, recorta la tarjeta de bienvenida.
+  // La conversación queda pegada abajo mientras llega el stream.
   useEffect(() => {
     const el = scrollRef.current;
     if (el && messages.length > 0) el.scrollTop = el.scrollHeight;
@@ -85,205 +92,198 @@ export default function ChatWidget({ sugerencias }: Props) {
     }
   }
 
+  const etiqueta = 'text-[0.65rem] tracking-[0.3em] uppercase font-medium';
+
   return (
-    <div className="fixed bottom-5 right-5 md:bottom-7 md:right-7 z-50 flex flex-col items-end gap-3">
+    <>
       {open && (
-        <section
-          role="dialog"
-          aria-label="Asistente de Escribanía Tocagni"
-          className="flex flex-col w-[calc(100vw-2.5rem)] sm:w-[26rem] md:w-[28rem] h-[min(88dvh,46rem)] max-h-[calc(100dvh-8rem)] bg-neutral-50 border border-neutral-200 rounded-2xl overflow-hidden shadow-[0_18px_50px_-12px_rgb(26_41_64/0.45)]"
-        >
-          {/* Header navy, mismo lenguaje que el footer del sitio */}
-          <header className="shrink-0 bg-primary px-5 py-4">
-            <div className="w-16 h-px bg-accent mb-3" />
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[0.7rem] tracking-[0.3em] uppercase text-white/40 font-medium mb-1">
-                  Asistente
-                </p>
-                <h2 className="font-serif text-xl text-white leading-tight">
-                  ¿En qué te puedo ayudar?
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Cerrar asistente"
-                className="flex-none -mt-1 p-1 rounded-md text-white/50 hover:text-accent hover:bg-white/5 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </div>
-            <p className="mt-2 flex items-center gap-2 text-xs text-white/40">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
-              Consultas sobre la escribanía
-            </p>
-          </header>
+        <>
+          {/* Fondo: en escritorio oscurece apenas la página y cierra al tocarlo. */}
+          <div className="hidden md:block fixed inset-0 z-40 bg-primary/20 backdrop-blur-[2px]" onClick={() => setOpen(false)} aria-hidden="true" />
 
-          {/* Conversación: `min-h-0` es lo que permite que scrollee dentro del flex */}
-          <div
-            ref={scrollRef}
-            aria-live="polite"
-            className="flex-1 min-h-0 overflow-y-auto px-5 py-5 space-y-4"
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mesa de entradas de Escribanía Tocagni"
+            className="fixed z-50 inset-0 md:inset-auto md:top-4 md:right-4 md:bottom-4 md:w-[29rem] flex flex-col bg-neutral-50 md:rounded-3xl md:overflow-hidden md:border md:border-neutral-200 md:shadow-[0_30px_80px_-20px_rgb(26_41_64/0.55)] chat-panel-in"
           >
-            {messages.length === 0 ? (
-              <div className="border border-neutral-200 bg-white rounded-2xl p-5">
-                <div className="w-10 h-px bg-accent mb-4" />
-                <p className="text-neutral-500 text-sm leading-relaxed mb-4">
-                  Hola. Soy el asistente de la escribanía. Puedo orientarte sobre
-                  servicios, documentación y turnos.
-                </p>
-                <div className="flex flex-col gap-2">
-                  {sugerencias.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => enviar(s)}
-                      className="text-left border border-neutral-200 rounded-xl hover:border-accent hover:bg-neutral-50 px-4 py-3 text-sm text-neutral-700 transition-colors"
-                    >
-                      {s}
-                    </button>
-                  ))}
+            <header className="shrink-0 bg-primary px-6 pt-6 pb-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="w-16 h-px bg-accent mb-4" />
+                  <p className={`${etiqueta} text-white/40 mb-1.5`}>Escribanía Tocagni</p>
+                  <h2 className="font-serif text-2xl text-white leading-tight">Mesa de entradas</h2>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Cerrar"
+                  className="flex-none -mr-1 p-2 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
               </div>
-            ) : (
-              messages.map((m) => {
-                const esUsuario = m.role === 'user';
-                const texto = m.parts
-                  .map((p) => (p.type === 'text' ? p.text : ''))
-                  .join('');
-                if (!texto) return null;
-                return (
-                  <div key={m.id} className="space-y-3">
-                    {texto && (
-                      <div className={esUsuario ? 'flex flex-col items-end' : 'flex flex-col items-start'}>
-                        <span
-                          className={`text-[0.65rem] tracking-[0.25em] uppercase font-medium mb-1 ${
-                            esUsuario ? 'text-neutral-400' : 'text-accent-dark'
-                          }`}
+              {atencion && (
+                <p className="mt-3 flex items-center gap-2 text-sm text-white/55">
+                  <span
+                    className={`inline-block w-2 h-2 rounded-full ${atencion.abierto ? 'bg-[#4fae86]' : 'bg-accent'}`}
+                    aria-hidden="true"
+                  />
+                  {atencion.texto}
+                </p>
+              )}
+            </header>
+
+            <div ref={scrollRef} aria-live="polite" className="flex-1 min-h-0 overflow-y-auto px-6 py-6 space-y-6">
+              {messages.length === 0 ? (
+                <div>
+                  <p className="text-lg text-neutral-600 leading-relaxed">
+                    Contanos qué necesitás y dejamos tu consulta lista para que la escribana la revise.
+                  </p>
+
+                  <p className={`${etiqueta} text-neutral-400 mt-8 mb-3`}>¿Qué necesitás?</p>
+                  <ol className="space-y-2">
+                    {ENTRADAS.map((e, i) => (
+                      <li key={e.titulo}>
+                        <button
+                          type="button"
+                          onClick={() => enviar(e.mensaje)}
+                          className="group w-full flex items-baseline gap-4 px-4 py-3.5 text-left bg-white border border-neutral-200 rounded-2xl hover:border-accent/60 hover:shadow-[0_6px_20px_-12px_rgb(26_41_64/0.35)] transition-all"
                         >
-                          {esUsuario ? 'Vos' : 'Asistente'}
-                        </span>
-                        <div
-                          className={`max-w-[85%] px-4 py-3 text-base leading-relaxed whitespace-pre-wrap rounded-2xl ${
-                            esUsuario
-                              ? 'bg-primary text-white/90 rounded-br-md'
-                              : 'bg-white border border-neutral-200 text-neutral-700 rounded-bl-md'
-                          }`}
-                        >
-                          {texto}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })
-            )}
+                          <span className="font-serif text-accent text-lg w-7 shrink-0">{String(i + 1).padStart(2, '0')}</span>
+                          <span className="flex-1 text-base text-primary">{e.titulo}</span>
+                          <span className="text-accent opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all">→</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
 
-            {busy && (
-              <p className="text-[0.65rem] tracking-[0.25em] uppercase text-neutral-400 motion-safe:animate-pulse">
-                Escribiendo…
-              </p>
-            )}
+                  {sugerencias.length > 0 && (
+                    <>
+                      <p className={`${etiqueta} text-neutral-400 mt-8 mb-3`}>Preguntas frecuentes</p>
+                      <ul className="space-y-2">
+                        {sugerencias.map((s) => (
+                          <li key={s}>
+                            <button
+                              type="button"
+                              onClick={() => enviar(s)}
+                              className="text-left text-base text-neutral-500 underline underline-offset-4 decoration-neutral-300 hover:text-primary hover:decoration-accent transition-colors"
+                            >
+                              {s}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              ) : (
+                messages.map((m) => {
+                  const esPersona = m.role === 'user';
+                  const texto = m.parts.map((p) => (p.type === 'text' ? p.text : '')).join('').trim();
+                  // El asistente pidió mostrar el formulario de datos (tool ofrecer_registro).
+                  const formulario = m.parts.find((p) => p.type === 'tool-ofrecer_registro' && 'input' in p && p.input) as
+                    | { input: DatosConsulta }
+                    | undefined;
+                  if (!texto && !formulario) return null;
+                  return (
+                    <div key={m.id} className="space-y-4">
+                      {texto &&
+                        (esPersona ? (
+                          <div className="flex flex-col items-end">
+                            <span className={`${etiqueta} text-neutral-400 mb-1.5`}>Vos</span>
+                            <p className="max-w-[85%] bg-primary text-white/90 px-4 py-3 rounded-2xl rounded-br-md text-base leading-relaxed whitespace-pre-wrap">
+                              {texto}
+                            </p>
+                          </div>
+                        ) : (
+                          <div>
+                            <span className={`${etiqueta} text-accent-dark block mb-1.5`}>Mesa de entradas</span>
+                            <p className="border-l border-accent pl-4 text-base text-neutral-700 leading-relaxed whitespace-pre-wrap">
+                              {texto}
+                            </p>
+                          </div>
+                        ))}
+                      {formulario && <FormularioConsulta datos={formulario.input} conversacionId={idConversacion()} />}
+                    </div>
+                  );
+                })
+              )}
 
-            {error && (
-              <p className="border border-accent/40 bg-white rounded-2xl px-4 py-3 text-sm text-neutral-500">
-                No pudimos responder en este momento. Probá de nuevo o escribinos por
-                WhatsApp.
-              </p>
-            )}
-          </div>
+              {busy && <p className={`${etiqueta} text-neutral-400 motion-safe:animate-pulse`}>Revisando…</p>}
 
-          {/* Input */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              enviar(input);
-            }}
-            className="shrink-0 border-t border-neutral-200 bg-white p-3"
-          >
-            <div className="flex items-end gap-2">
-              <textarea
-                ref={inputRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={onKeyDown}
-                rows={1}
-                placeholder="Escribí tu consulta…"
-                aria-label="Mensaje"
-                className="flex-1 resize-none rounded-xl bg-neutral-50 px-3 py-2 text-base text-neutral-700 placeholder:text-neutral-400 focus:outline-none max-h-28"
-              />
-              <button
-                type="submit"
-                disabled={!input.trim() || busy}
-                aria-label="Enviar mensaje"
-                className="flex-none inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary hover:bg-primary-light disabled:opacity-30 disabled:hover:bg-primary text-white transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5M5 12l7-7 7 7" />
-                </svg>
-              </button>
+              {error && (
+                <p className="border-l border-red-700/50 pl-4 text-base text-neutral-500">
+                  No pudimos responder en este momento. Probá de nuevo o escribinos por WhatsApp.
+                </p>
+              )}
             </div>
-          </form>
 
-          {/* Derivación al canal humano */}
-          <div className="shrink-0 border-t border-neutral-200 bg-neutral-100 px-4 py-2.5">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[0.7rem] tracking-[0.15em] uppercase text-accent-dark hover:text-primary transition-colors"
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                enviar(input);
+              }}
+              className="shrink-0 border-t border-neutral-200 bg-white px-4 py-3"
             >
-              ¿Preferís hablar con una persona? WhatsApp
-            </a>
-          </div>
-        </section>
+              <div className="flex items-end gap-2">
+                <textarea
+                  ref={inputRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={onKeyDown}
+                  rows={1}
+                  placeholder="Escribí tu consulta…"
+                  aria-label="Mensaje"
+                  className="flex-1 resize-none bg-neutral-50 border border-neutral-200 rounded-2xl focus:border-accent px-4 py-2.5 text-base text-neutral-700 placeholder:text-neutral-400 focus:outline-none max-h-28"
+                />
+                <button
+                  type="submit"
+                  disabled={!input.trim() || busy}
+                  aria-label="Enviar"
+                  className="flex-none inline-flex items-center justify-center w-11 h-11 rounded-full bg-primary hover:bg-primary-light disabled:opacity-30 disabled:hover:bg-primary text-white transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </div>
+            </form>
+
+            {/* Transparencia: es un asistente automático; la escribana revisa cada consulta. */}
+            <div className="shrink-0 bg-neutral-100 border-t border-neutral-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-neutral-400">
+              <span>
+                Asistente automático · la escribana revisa cada consulta ·{' '}
+                <a href="/privacidad/" target="_blank" className="underline underline-offset-2 hover:text-neutral-600">
+                  Privacidad
+                </a>
+              </span>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tracking-[0.15em] uppercase text-accent-dark hover:text-primary transition-colors"
+              >
+                WhatsApp
+              </a>
+            </div>
+          </section>
+        </>
       )}
 
-      {/* Globito "consultame": solo antes de abrir el chat por primera vez. */}
-      {!open && showBubble && (
-        <div className="relative chat-bubble-in">
-          <div className="flex items-center gap-2 bg-white border border-neutral-200 rounded-xl shadow-[0_8px_24px_-8px_rgb(26_41_64/0.3)] pl-4 pr-2.5 py-2.5">
-            <p className="text-sm text-neutral-700 whitespace-nowrap">
-              <span className="text-accent-dark font-medium">¿Una consulta?</span> Preguntame
-            </p>
-            <button
-              type="button"
-              onClick={dismissBubble}
-              aria-label="Cerrar aviso"
-              className="flex-none p-1 rounded-md text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
-              </svg>
-            </button>
-          </div>
-          {/* Puntita del globo, apunta al launcher */}
-          <div className="absolute -bottom-1.5 right-6 w-3 h-3 bg-white border-r border-b border-neutral-200 rotate-45" aria-hidden="true" />
-        </div>
+      {/* Lanzador: una píldora mínima con la acción. Al abrir, el título es "Mesa de entradas". */}
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Abrir la mesa de entradas"
+          className="fixed z-50 bottom-5 right-5 md:bottom-7 md:right-7 rounded-full bg-primary hover:bg-primary-light px-6 py-3.5 text-white text-[0.8rem] tracking-[0.2em] uppercase shadow-[0_12px_32px_-10px_rgb(26_41_64/0.65)] ring-1 ring-white/10 transition-all hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent chat-launcher-in"
+        >
+          Iniciar consulta
+        </button>
       )}
-
-      {/* Launcher: navy con filo dorado y esquinas suaves, mismo lenguaje que el panel */}
-      <button
-        type="button"
-        onClick={() => {
-          setOpen((v) => !v);
-          dismissBubble();
-        }}
-        aria-expanded={open}
-        aria-label={open ? 'Cerrar asistente' : 'Abrir asistente'}
-        className="inline-flex items-center justify-center w-14 h-14 md:w-[3.75rem] md:h-[3.75rem] rounded-2xl bg-primary text-accent shadow-[0_8px_28px_-8px_rgb(26_41_64/0.55)] border border-white/10 hover:bg-primary-light transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-accent"
-      >
-        <svg className="w-6 h-6 md:w-7 md:h-7" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M8 10h8M8 13.5h5M21 12c0 4.418-4.03 8-9 8a9.9 9.9 0 0 1-4-.8L3 21l1.2-3.6A7.6 7.6 0 0 1 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8Z"
-          />
-        </svg>
-      </button>
-    </div>
+    </>
   );
 }

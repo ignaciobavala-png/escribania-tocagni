@@ -1,0 +1,55 @@
+---
+// Layout del panel interno: sin Analytics, sin header del sitio, noindex.
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+
+interface Props {
+  title: string;
+  /** Oculta la barra (pantalla de ingreso). */
+  sinBarra?: boolean;
+}
+const { title, sinBarra = false } = Astro.props;
+const actual = Astro.url.pathname;
+const link = (href: string, texto: string) => ({ href, texto, activo: actual === href || (href !== '/admin/' && actual.startsWith(href)) });
+const links = [link('/admin/', 'Consultas'), link('/admin/conversaciones/', 'Conversaciones')];
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title} — Panel Tocagni</title>
+    <Font cssVariable="--font-cinzel" />
+    <Font cssVariable="--font-inter" />
+    <Font cssVariable="--font-playfair" />
+  </head>
+  <body class="font-sans text-neutral-700 bg-neutral-50 antialiased min-h-screen">
+    {
+      !sinBarra && (
+        <header class="bg-primary">
+          <div class="mx-auto max-w-6xl px-5 py-4 flex flex-wrap items-center gap-x-8 gap-y-3">
+            <a href="/admin/" class="font-roman text-white tracking-[0.12em] uppercase text-lg">
+              Tocagni <span class="text-accent text-sm tracking-[0.3em]">Panel</span>
+            </a>
+            <nav class="flex gap-1 text-xs tracking-[0.2em] uppercase">
+              {links.map((l) => (
+                <a href={l.href} class={`px-4 py-1.5 rounded-full transition-colors ${l.activo ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white hover:bg-white/5'}`}>
+                  {l.texto}
+                </a>
+              ))}
+            </nav>
+            <form method="post" action="/api/admin/salir" class="ml-auto">
+              <button class="text-sm text-white/60 hover:text-white rounded-full px-4 py-1.5 hover:bg-white/5 transition-colors">Salir</button>
+            </form>
+          </div>
+        </header>
+      )
+    }
+    <main class="mx-auto max-w-6xl px-5 py-8">
+      <slot />
+    </main>
+  </body>
+</html>

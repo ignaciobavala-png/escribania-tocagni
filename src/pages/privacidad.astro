@@ -1,0 +1,86 @@
+---
+// Política de privacidad (Ley 25.326). BORRADOR del 2026-12-04, pendiente de
+// que Inés lo apruebe (ver docs/asistente-secretaria/PLAN.md). La enlazan el
+// formulario del chat y el aviso del asistente.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Contacto from '../components/Contacto.astro';
+import { email } from '../data/contacto';
+---
+
+<Layout
+  title="Privacidad — Escribanía Tocagni"
+  description="Cómo trata Escribanía Tocagni los datos que dejás en el asistente del sitio: qué guardamos, para qué y cómo pedir que los borremos."
+>
+  <Header />
+  <main>
+    <section class="bg-primary px-6 pt-32 md:pt-36 pb-14 md:pb-16">
+      <div class="mx-auto max-w-3xl">
+        <div class="w-16 h-px bg-accent mb-8" />
+        <h1 class="font-serif text-white text-4xl md:text-5xl tracking-tight">Privacidad</h1>
+      </div>
+    </section>
+
+    <section class="px-6 py-16 md:py-20">
+      <div class="mx-auto max-w-3xl space-y-10 text-lg leading-relaxed text-neutral-600">
+        <div>
+          <h2 class="font-serif text-2xl text-primary mb-3">Quién es responsable</h2>
+          <p>
+            Escribanía Tocagni, de la escribana Inés Tocagni, Registro Notarial Nº 56 de la Ciudad
+            Autónoma de Buenos Aires, con oficina en Av. del Libertador 6328, piso 5º of. 501.
+            Contacto: <a class="underline underline-offset-4" href={`mailto:${email}`}>{email}</a>.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-serif text-2xl text-primary mb-3">Qué datos guardamos</h2>
+          <ul class="list-disc pl-6 space-y-2">
+            <li>
+              <strong>Las conversaciones con el asistente</strong> del sitio, para responder mejor y
+              saber qué trámites se consultan. No pedimos datos personales en el chat.
+            </li>
+            <li>
+              <strong>Tu nombre y tu teléfono o mail</strong>, solo si los dejás en el formulario del
+              asistente para que la escribanía te contacte.
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="font-serif text-2xl text-primary mb-3">Para qué los usamos</h2>
+          <p>
+            Únicamente para responder tu consulta y, si corresponde, gestionar tu trámite. No los
+            vendemos ni los compartimos con terceros con fines comerciales.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-serif text-2xl text-primary mb-3">Dónde se guardan</h2>
+          <p>
+            En los servidores de Cloudflare, que también procesan el asistente con inteligencia
+            artificial. Los datos de contacto que dejás en el formulario no pasan por el asistente:
+            van directo a la escribanía.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-serif text-2xl text-primary mb-3">Tus derechos</h2>
+          <p>
+            Podés pedir en cualquier momento ver, corregir o borrar tus datos escribiendo a
+            <a class="underline underline-offset-4" href={`mailto:${email}`}>{email}</a>.
+          </p>
+          <p class="mt-4 text-base text-neutral-500">
+            El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a
+            los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se
+            acredite un interés legítimo al efecto, conforme lo establecido en el artículo 14,
+            inciso 3 de la Ley Nº 25.326. La Agencia de Acceso a la Información Pública, en su
+            carácter de órgano de control de la Ley Nº 25.326, tiene la atribución de atender las
+            denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por
+            incumplimiento de las normas vigentes en materia de protección de datos personales.
+          </p>
+        </div>
+      </div>
+    </section>
+    <Contacto />
+  </main>
+</Layout>

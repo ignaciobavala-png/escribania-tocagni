@@ -22,6 +22,19 @@
   // Workers AI: el modelo del chatbot (/api/chat) corre dentro de Cloudflare,
   // sin API key externa. Se factura en la misma cuenta.
   "ai": { "binding": "AI" },
+  // Asistente secretaria (docs/asistente-secretaria/PLAN.md): conversaciones,
+  // consultas identificadas y login del panel /admin. Migraciones en migrations/.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "escribania-tocagni",
+      "database_id": "a5c23e22-7920-43b2-b9c5-2c61df7377d8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Aviso por mail de cada consulta nueva (src/lib/notificar.ts). El dominio ya
+  // está dado de alta en Email Sending: registros de cf-bounce.escribaniatocagni.com.
+  "send_email": [{ "name": "EMAIL" }],
   // Tope por IP al chat público (/api/chat), que es abierto y paga por uso:
   // 15 mensajes por minuto. Cloudflare cuenta por ubicación, así que es un freno
   // contra abuso, no una cuenta exacta.

@@ -1,0 +1,24 @@
+tramite;concepto;tipo (porcentaje / monto fijo);valor;base de calculo (precio / valuacion fiscal / el mayor / fijo);quien paga (comprador / vendedor / mitades / quien lo pide);minimo o tope;exenciones o condiciones (ej. vivienda unica);jurisdiccion (CABA / PBA / todas);vigente desde (AAAA-MM-DD);fuente o nota
+Escritura de compraventa;Impuesto de sellos;;;;;;;;;
+Escritura de compraventa;Honorarios escribania;;;;;;;;;
+Escritura de compraventa;Certificados e informes;;;;;;;;;
+Escritura de compraventa;Inscripcion en el Registro;;;;;;;;;
+Escritura de compraventa;Otros;;;;;;;;;
+Donacion de inmueble;Honorarios escribania;;;;;;;;;
+Donacion de inmueble;Otros;;;;;;;;;
+Vender un inmueble heredado;Honorarios escribania;;;;;;;;;
+Certificacion de firmas;Por firma;;;;;;;;;
+Certificacion de firmas;Legalizacion;;;;;;;;;
+Poderes;Poder general;;;;;;;;;
+Poderes;Poder especial;;;;;;;;;
+Autorizacion de viaje para menores;Autorizacion + inscripcion en Migraciones;;;;;;;;;
+Autorizacion para conducir;Autorizacion;;;;;;;;;
+Autorizacion para conducir;Legalizacion;;;;;;;;;
+Apostilla de La Haya;Por documento;;;;;;;;;
+Constitucion de sociedades;Honorarios escribania;;;;;;;;;
+Constitucion de sociedades;Tasas IGJ y publicaciones;;;;;;;;;
+Testamento;Honorarios escribania;;;;;;;;;
+Actas notariales;Acta en la escribania;;;;;;;;;
+Actas notariales;Acta fuera de la escribania;;;;;;;;;
+Proteccion de la vivienda;Afectacion;;;;;;;;;
+Fideicomisos;Honorarios escribania;;;;;;;;;

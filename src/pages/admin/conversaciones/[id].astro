@@ -1,0 +1,30 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { env } from 'cloudflare:workers';
+import { fechaCorta, nombreTramite, type LineaTranscript } from '../../../lib/consultas';
+
+export const prerender = false;
+
+const c = await env.DB.prepare('SELECT * FROM conversaciones WHERE id = ?')
+  .bind(Astro.params.id)
+  .first<{ id: string; creada: string; pagina: string | null; tramite: string | null; mensajes: number; consulta_id: string | null; transcript: string | null }>();
+if (!c) return Astro.redirect('/admin/conversaciones/');
+const lineas: LineaTranscript[] = c.transcript ? JSON.parse(c.transcript) : [];
+---
+
+<AdminLayout title="Conversación">
+  <a href="/admin/conversaciones/" class="text-sm text-neutral-400 hover:text-primary">← Conversaciones</a>
+  <div class="max-w-3xl">
+    <div class="w-16 h-px bg-accent mt-4 mb-4" />
+    <p class="text-sm tracking-[0.2em] uppercase text-accent-dark">{nombreTramite(c.tramite)}</p>
+    <p class="mt-1 text-neutral-500">{fechaCorta(c.creada)} · {c.mensajes} mensajes · desde <code class="text-sm">{c.pagina ?? '—'}</code></p>
+    {c.consulta_id && <a href={`/admin/consultas/${c.consulta_id}`} class="inline-block mt-3 text-sm underline underline-offset-4 text-primary">Ver la consulta con sus datos →</a>}
+    <div class="mt-8 space-y-3">
+      {lineas.map((l) => (
+        <div class={l.rol === 'persona' ? 'flex justify-end' : 'flex'}>
+          <p class={`max-w-[85%] px-4 py-3 whitespace-pre-wrap ${l.rol === 'persona' ? 'bg-primary text-white/90 rounded-2xl rounded-br-md' : 'bg-white border border-neutral-200 rounded-2xl rounded-bl-md'}`}>{l.texto}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</AdminLayout>

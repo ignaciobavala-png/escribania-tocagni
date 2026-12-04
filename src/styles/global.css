@@ -37,20 +37,34 @@ body {
   color: var(--color-neutral-700);
 }
 
-/* Globito del launcher del chat (ChatWidget.tsx): entrada sutil, sin JS de animacion. */
-@keyframes chat-bubble-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+/* Mesa de entradas (ChatWidget.tsx): el lanzador aparece con un respiro y el
+   panel entra con un fundido y un leve ascenso. */
+@keyframes chat-launcher-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes chat-panel-in-mobile {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes chat-panel-in-desktop {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.chat-launcher-in {
+  animation: chat-launcher-in 0.5s ease-out 0.8s both;
+}
+.chat-panel-in {
+  animation: chat-panel-in-mobile 0.25s ease-out both;
+}
+@media (min-width: 768px) {
+  .chat-panel-in {
+    animation: chat-panel-in-desktop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .chat-bubble-in {
+  .chat-launcher-in,
+  .chat-panel-in {
     animation: none;
   }
 }

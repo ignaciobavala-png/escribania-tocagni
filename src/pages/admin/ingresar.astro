@@ -1,0 +1,33 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+export const prerender = false;
+const error = Astro.url.searchParams.get('error');
+const mensajes: Record<string, string> = {
+  clave: 'Contraseña incorrecta.',
+  bloqueado: 'Demasiados intentos. Esperá unos minutos y probá de nuevo.',
+  config: 'El panel no está configurado (faltan los secrets).',
+};
+---
+
+<AdminLayout title="Ingresar" sinBarra>
+  <div class="max-w-sm mx-auto mt-[12vh] bg-white border border-neutral-200 p-8 rounded-3xl shadow-[0_30px_80px_-30px_rgb(26_41_64/0.45)]">
+    <div class="w-16 h-px bg-accent mb-6" />
+    <p class="text-xs tracking-[0.3em] uppercase text-neutral-400 mb-1">Escribanía</p>
+    <h1 class="font-roman text-2xl tracking-[0.12em] uppercase text-primary mb-6">Tocagni</h1>
+    <form method="post" action="/api/admin/ingresar" class="space-y-4">
+      <label class="block">
+        <span class="text-xs tracking-[0.25em] uppercase text-neutral-500">Contraseña</span>
+        <input
+          type="password"
+          name="clave"
+          required
+          autofocus
+          autocomplete="current-password"
+          class="mt-1 w-full border border-neutral-200 bg-neutral-50 rounded-xl px-3.5 py-2.5 text-base focus:outline-none focus:border-accent"
+        />
+      </label>
+      {error && <p role="alert" class="text-sm text-red-700">{mensajes[error] ?? 'No se pudo ingresar.'}</p>}
+      <button class="w-full rounded-full bg-primary hover:bg-primary-light text-white py-3 text-sm tracking-[0.2em] uppercase">Ingresar</button>
+    </form>
+  </div>
+</AdminLayout>

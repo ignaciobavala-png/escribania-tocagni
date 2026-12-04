@@ -1,0 +1,81 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { env } from 'cloudflare:workers';
+import { numeroConsulta, ESTADOS, URGENCIAS, fechaCorta, nombreTramite, type Estado, type LineaTranscript, type Urgencia } from '../../../lib/consultas';
+
+export const prerender = false;
+
+const { id } = Astro.params;
+const c = await env.DB.prepare('SELECT * FROM consultas WHERE id = ?')
+  .bind(id)
+  .first<{ id: string; numero: number | null; creada: string; nombre: string; contacto: string; tramite: string | null; urgencia: Urgencia; estado: Estado; resumen: string | null; nota: string | null; conversacion_id: string | null }>();
+if (!c) return Astro.redirect('/admin/');
+
+const conv = c.conversacion_id
+  ? await env.DB.prepare('SELECT pagina, transcript FROM conversaciones WHERE id = ?').bind(c.conversacion_id).first<{ pagina: string | null; transcript: string | null }>()
+  : null;
+const lineas: LineaTranscript[] = conv?.transcript ? JSON.parse(conv.transcript) : [];
+
+// Contactar: si es un teléfono, WhatsApp directo (asume Argentina si no trae código de país).
+const digitos = c.contacto.replace(/\D/g, '');
+const esMail = c.contacto.includes('@');
+const wa = !esMail && digitos.length >= 8 ? `https://wa.me/${digitos.startsWith('54') ? digitos : `549${digitos.replace(/^0/, '').replace(/^15/, '')}`}` : null;
+const guardado = Astro.url.searchParams.get('ok') === '1';
+---
+
+<AdminLayout title={c.nombre}>
+  <a href="/admin/" class="text-sm text-neutral-400 hover:text-primary">← Consultas</a>
+
+  <div class="mt-4 grid lg:grid-cols-[1fr_22rem] gap-8">
+    <div>
+      <div class="w-16 h-px bg-accent mb-4" />
+      <p class="text-sm tracking-[0.2em] uppercase text-accent-dark">Consulta Nº {numeroConsulta(c.numero)} · {nombreTramite(c.tramite)}</p>
+      <h1 class="font-serif text-4xl text-primary mt-1">{c.nombre}</h1>
+      <p class="mt-2 text-neutral-500">
+        {c.contacto} · {fechaCorta(c.creada)} · urgencia {URGENCIAS[c.urgencia].toLowerCase()}
+        {conv?.pagina && <> · escribió desde <code class="text-sm">{conv.pagina}</code></>}
+      </p>
+      <div class="mt-4 flex gap-3">
+        {wa && <a href={wa} target="_blank" rel="noopener" class="bg-whatsapp hover:bg-whatsapp-dark text-white rounded-full px-5 py-2 text-sm tracking-wide transition-colors">WhatsApp</a>}
+        {esMail && <a href={`mailto:${c.contacto}`} class="bg-primary hover:bg-primary-light text-white rounded-full px-5 py-2 text-sm tracking-wide transition-colors">Mail</a>}
+      </div>
+
+      {c.resumen && (
+        <div class="mt-8 bg-white border border-neutral-200 p-5 rounded-2xl shadow-[0_8px_30px_-18px_rgb(26_41_64/0.35)]">
+          <p class="text-xs tracking-[0.25em] uppercase text-neutral-400 mb-2">Resumen del asistente</p>
+          <p class="text-lg">{c.resumen}</p>
+        </div>
+      )}
+
+      <h2 class="font-serif text-2xl text-primary mt-10 mb-4">Conversación</h2>
+      {lineas.length === 0 ? (
+        <p class="text-neutral-400">No quedó registrada la conversación.</p>
+      ) : (
+        <div class="space-y-3">
+          {lineas.map((l) => (
+            <div class={l.rol === 'persona' ? 'flex justify-end' : 'flex'}>
+              <p class={`max-w-[85%] px-4 py-3 whitespace-pre-wrap ${l.rol === 'persona' ? 'bg-primary text-white/90 rounded-2xl rounded-br-md' : 'bg-white border border-neutral-200 rounded-2xl rounded-bl-md'}`}>{l.texto}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <aside>
+      <form method="post" action={`/api/admin/consultas/${c.id}`} class="bg-white border border-neutral-200 p-5 space-y-4 lg:sticky lg:top-6 rounded-2xl shadow-[0_8px_30px_-18px_rgb(26_41_64/0.35)]">
+        <label class="block">
+          <span class="text-xs tracking-[0.25em] uppercase text-neutral-500">Estado</span>
+          <select name="estado" class="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2">
+            {Object.entries(ESTADOS).map(([v, t]) => <option value={v} selected={c.estado === v}>{t}</option>)}
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-xs tracking-[0.25em] uppercase text-neutral-500">Nota interna</span>
+          <textarea name="nota" rows="6" maxlength="4000" class="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2">{c.nota ?? ''}</textarea>
+        </label>
+        <button class="w-full rounded-full bg-primary hover:bg-primary-light text-white py-2.5 text-sm tracking-[0.2em] uppercase">Guardar</button>
+        {guardado && <p role="status" class="text-sm text-whatsapp">Guardado.</p>}
+      </form>
+    </aside>
+  </div>
+</AdminLayout>

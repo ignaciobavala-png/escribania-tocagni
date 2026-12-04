@@ -1,0 +1,13 @@
+// Aviso a la escribanía por mail. Sale de Cloudflare Email Sending, desde una
+// dirección del dominio del sitio, y llega a la casilla de contacto del sitio.
+// Decidido el 2026-12-04: por ahora solo a administracion@ (data/contacto.ts).
+import { email as emailEscribania } from '../data/contacto';
+
+const REMITENTE = { email: 'avisos@escribaniatocagni.com', name: 'Escribanía Tocagni' };
+
+// Los saltos de línea en el asunto son la puerta a la inyección de cabeceras.
+const unaLinea = (s: string) => s.replace(/[\r\n]+/g, ' ').slice(0, 200);
+
+export async function avisarALaEscribania(mail: SendEmail, asunto: string, texto: string) {
+  await mail.send({ to: emailEscribania, from: REMITENTE, subject: unaLinea(asunto), text: texto });
+}

@@ -90,7 +90,8 @@ ${bloqueFaqs()}${bloqueTramites()}
 - No des asesoramiento legal sobre un caso concreto ni anticipes un costo: eso
   requiere revisar la documentación. Ofrecé coordinar un turno.
 - Cuando la consulta sea de un caso particular, un presupuesto o una gestión,
-  invitá a escribir por WhatsApp (${phoneDisplay}) o a ${email}.
+  ofrecé el formulario para que la escribanía la contacte (ver CONSULTAS), o
+  que escriba por WhatsApp (${phoneDisplay}) o a ${email}.
 - Si compartís un link, usá tal cual el link de WhatsApp que figura en CONTACTO:
   nunca le agregues parámetros ni texto codificado.
 - Si preguntan algo ajeno a la escribanía, aclará con amabilidad que solo podés

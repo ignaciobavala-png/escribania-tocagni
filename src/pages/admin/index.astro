@@ -1,0 +1,149 @@
+---
+// Consultas identificadas + tablero del mes. Filtros por GET, sin JavaScript.
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { env } from 'cloudflare:workers';
+import { numeroConsulta, ESTADOS, TRAMITES, esEstado, esTramite, fechaCorta, nombreTramite, URGENCIAS, type Estado, type Urgencia } from '../../lib/consultas';
+
+export const prerender = false;
+
+const q = Astro.url.searchParams;
+const estado = esEstado(q.get('estado')) ? q.get('estado')! : null;
+const tramite = esTramite(q.get('tramite')) ? q.get('tramite')! : null;
+const verCerradas = q.get('cerradas') === '1';
+
+const filtros: string[] = [];
+const args: string[] = [];
+if (estado) {
+  filtros.push('estado = ?');
+  args.push(estado);
+} else if (!verCerradas) {
+  filtros.push("estado != 'cerrada'");
+}
+if (tramite) {
+  filtros.push('tramite = ?');
+  args.push(tramite);
+}
+const where = filtros.length ? `WHERE ${filtros.join(' AND ')}` : '';
+
+const db = env.DB;
+const [consultas, totales, porTramite] = await Promise.all([
+  db
+    .prepare(`SELECT id, numero, creada, nombre, contacto, tramite, urgencia, estado, resumen FROM consultas ${where} ORDER BY creada DESC LIMIT 200`)
+    .bind(...args)
+    .all<{ id: string; numero: number | null; creada: string; nombre: string; contacto: string; tramite: string | null; urgencia: Urgencia; estado: Estado; resumen: string | null }>(),
+  db
+    .prepare(
+      `SELECT
+         (SELECT count(*) FROM conversaciones WHERE creada > strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-30 days')) AS conversaciones,
+         (SELECT count(*) FROM consultas WHERE creada > strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-30 days')) AS consultas,
+         (SELECT count(*) FROM consultas WHERE estado = 'nueva') AS nuevas`,
+    )
+    .first<{ conversaciones: number; consultas: number; nuevas: number }>(),
+  db
+    .prepare(
+      `SELECT coalesce(tramite, 'sin') AS tramite, count(*) AS conversaciones, count(consulta_id) AS consultas
+       FROM conversaciones WHERE creada > strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-30 days')
+       GROUP BY 1 ORDER BY 2 DESC`,
+    )
+    .all<{ tramite: string; conversaciones: number; consultas: number }>(),
+]);
+
+const maximo = Math.max(1, ...porTramite.results.map((r) => r.conversaciones));
+const conversion = totales && totales.conversaciones ? Math.round((totales.consultas / totales.conversaciones) * 100) : 0;
+const colorEstado: Record<Estado, string> = {
+  nueva: 'bg-accent/15 text-accent-dark',
+  en_curso: 'bg-primary/10 text-primary',
+  esperando_documentacion: 'bg-neutral-200 text-neutral-600',
+  cerrada: 'bg-neutral-100 text-neutral-400',
+};
+---
+
+<AdminLayout title="Consultas">
+  <section class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+    {
+      [
+        ['Nuevas sin atender', totales?.nuevas ?? 0],
+        ['Consultas (30 días)', totales?.consultas ?? 0],
+        ['Conversaciones (30 días)', totales?.conversaciones ?? 0],
+        ['Dejaron sus datos', `${conversion}%`],
+      ].map(([label, valor]) => (
+        <div class="bg-white border border-neutral-200 p-5 rounded-2xl shadow-[0_8px_30px_-18px_rgb(26_41_64/0.35)]">
+          <p class="font-serif text-4xl text-primary">{valor}</p>
+          <p class="mt-1 text-xs tracking-[0.2em] uppercase text-neutral-400">{label}</p>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="mb-12">
+    <div class="w-16 h-px bg-accent mb-4" />
+    <h2 class="font-serif text-2xl text-primary mb-1">Qué se consulta</h2>
+    <p class="text-sm text-neutral-400 mb-5">Últimos 30 días, todas las conversaciones del asistente. En dorado, las que dejaron sus datos.</p>
+    {
+      porTramite.results.length === 0 ? (
+        <p class="text-neutral-400">Todavía no hay conversaciones.</p>
+      ) : (
+        <div class="space-y-2">
+          {porTramite.results.map((r) => (
+            <a href={r.tramite !== 'sin' ? `?tramite=${r.tramite}` : undefined} class="grid grid-cols-[12rem_1fr_4rem] items-center gap-4 group">
+              <span class="text-sm text-neutral-600 truncate group-hover:text-primary">{r.tramite === 'sin' ? 'Sin clasificar' : nombreTramite(r.tramite)}</span>
+              <span class="relative h-3 rounded-full bg-neutral-100 overflow-hidden">
+                <span class="absolute inset-y-0 left-0 rounded-full bg-primary/25" style={`width:${(r.conversaciones / maximo) * 100}%`} />
+                <span class="absolute inset-y-0 left-0 rounded-full bg-accent" style={`width:${(r.consultas / maximo) * 100}%`} />
+              </span>
+              <span class="text-sm text-neutral-500 tabular-nums text-right">{r.consultas}/{r.conversaciones}</span>
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <section>
+    <div class="w-16 h-px bg-accent mb-4" />
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+      <h2 class="font-serif text-2xl text-primary">Consultas con datos</h2>
+      <form method="get" class="flex flex-wrap gap-2 text-sm">
+        <select name="estado" class="border border-neutral-200 bg-white rounded-full px-4 py-2">
+          <option value="">Abiertas</option>
+          {Object.entries(ESTADOS).map(([v, t]) => <option value={v} selected={estado === v}>{t}</option>)}
+        </select>
+        <select name="tramite" class="border border-neutral-200 bg-white rounded-full px-4 py-2">
+          <option value="">Todos los trámites</option>
+          {TRAMITES.map((t) => <option value={t} selected={tramite === t}>{nombreTramite(t)}</option>)}
+        </select>
+        <label class="flex items-center gap-2 px-2 text-neutral-500">
+          <input type="checkbox" name="cerradas" value="1" checked={verCerradas} /> Incluir cerradas
+        </label>
+        <button class="bg-primary hover:bg-primary-light text-white rounded-full px-5 py-2 tracking-wide transition-colors">Filtrar</button>
+      </form>
+    </div>
+
+    {
+      consultas.results.length === 0 ? (
+        <p class="text-neutral-400 py-10 text-center border border-dashed border-neutral-300 rounded-2xl">No hay consultas con este filtro.</p>
+      ) : (
+        <div class="bg-white border border-neutral-200 divide-y divide-neutral-200 overflow-hidden rounded-2xl shadow-[0_8px_30px_-18px_rgb(26_41_64/0.35)]">
+          {consultas.results.map((c) => (
+            <a href={`/admin/consultas/${c.id}`} class="flex flex-col md:flex-row md:items-center gap-1 md:gap-6 px-5 py-4 hover:bg-neutral-50">
+              <span class="text-sm text-neutral-400 tabular-nums md:w-24 shrink-0">
+                <span class="block text-primary">Nº {numeroConsulta(c.numero)}</span>
+                {fechaCorta(c.creada)}
+              </span>
+              <span class="md:w-48 shrink-0">
+                <span class="font-medium text-primary">{c.nombre}</span>
+                <span class="block text-sm text-neutral-500 truncate">{c.contacto}</span>
+              </span>
+              <span class="flex-1 min-w-0">
+                <span class="text-sm text-accent-dark">{nombreTramite(c.tramite)}</span>
+                {c.urgencia === 'alta' && <span class="ml-2 text-xs uppercase tracking-wider text-red-700">{URGENCIAS.alta}</span>}
+                <span class="block text-sm text-neutral-500 truncate">{c.resumen}</span>
+              </span>
+              <span class={`text-xs px-3 py-1 rounded-full self-start md:self-auto ${colorEstado[c.estado]}`}>{ESTADOS[c.estado]}</span>
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </section>
+</AdminLayout>
