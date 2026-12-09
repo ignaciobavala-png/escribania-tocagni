@@ -7,7 +7,7 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Contacto from '../../components/Contacto.astro';
 import ChatWidget from '../../components/ChatWidget.tsx';
-import { preguntasSugeridas, REGISTRO } from '../../data/agente';
+import { paginasDelSitio, preguntasSugeridas, REGISTRO } from '../../data/agente';
 import {
   tramites,
   temas,
@@ -225,6 +225,6 @@ const description = tramite
     <Contacto />
   </main>
 
-  <ChatWidget client:idle sugerencias={preguntasSugeridas} />
+  <ChatWidget client:idle sugerencias={preguntasSugeridas} tramite={tramite?.nombre} paginas={paginasDelSitio} />
   <script type="application/ld+json" set:html={JSON.stringify(schema)} is:inline />
 </Layout>

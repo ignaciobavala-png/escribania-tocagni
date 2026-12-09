@@ -36,7 +36,7 @@ const textoDe = (m: UIMessage) => m.parts.map((p) => (p.type === 'text' ? p.text
 // y van directo a /api/consulta, sin pasar por el modelo.
 const ofrecerRegistro = tool({
   description:
-    'Muestra un formulario para que la persona deje su nombre y contacto y la escribanía la contacte. Usala cuando quiera avanzar: pide presupuesto o turno, tiene un caso concreto, quiere mandar documentación o que la llamen. Antes escribí una oración breve invitándola a dejar sus datos. Nunca incluyas nombres, teléfonos, mails, DNI ni montos en los argumentos.',
+    'Muestra un formulario para que la persona deje su nombre y contacto y la escribanía la contacte. Usala SOLO cuando la persona pide avanzar: un presupuesto, un turno, mandar documentación o que la contacten. NO la uses si solo pregunta qué se necesita, cuánto tarda o cómo funciona un trámite: ahí respondé y ofrecé registrar la consulta con palabras. Nunca incluyas nombres, teléfonos, mails, DNI ni montos en los argumentos.',
   inputSchema: jsonSchema<{ tramite: string; urgencia: Urgencia; resumen: string }>({
     type: 'object',
     properties: {
@@ -54,15 +54,38 @@ const ofrecerRegistro = tool({
 const PROMPT_REGISTRO = `
 
 [CONSULTAS]
-- Cuando la persona quiera avanzar (presupuesto, turno, un caso concreto, mandar
-  documentación o que la contacten), escribí una oración breve invitándola a
-  dejar sus datos y usá la herramienta ofrecer_registro. Sus datos los recibe
-  solo la escribanía.
+- Primero respondé lo que pregunta. Usá la herramienta ofrecer_registro cuando
+  la persona quiera avanzar: pide presupuesto o turno, quiere mandar
+  documentación o que la contacten, o ya contó su caso y pregunta qué sigue.
+  Si solo pregunta qué se necesita o cómo funciona un trámite, respondé y cerrá
+  ofreciendo dejar la consulta registrada, sin mostrar el formulario todavía.
+  Antes de usarla escribí una oración breve invitándola a dejar sus datos. Sus
+  datos los recibe solo la escribanía.
 - No pidas nombre, teléfono ni mail en el chat: para eso está el formulario.
 - No la uses para preguntas generales, ni más de una vez por conversación.
 - Si la persona prefiere WhatsApp, pasale el link igual.
+- Nunca digas que vos le vas a pasar costos, tiempos ni presupuestos: eso lo
+  hace la escribanía después de ver el caso.
 - Si quiere mandar documentos: no se adjuntan en el chat. Al registrar la
-  consulta recibe un enlace personal para subirlos (PDF, JPG o PNG).`;
+  consulta recibe un enlace personal para subirlos (PDF, JPG o PNG).
+- Si ya tiene una consulta registrada: vos no podés ver consultas ni su estado.
+  Contale que con el enlace personal de su constancia (también le llegó por
+  mail si dejó uno) puede ver el estado y mandar documentación, y que si no lo
+  tiene escriba por WhatsApp con su número de consulta. No uses el formulario.
+
+[FORMATO]
+- Texto simple. Podés usar **negrita** para un dato clave y listas con guiones
+  cuando enumeres requisitos. Nada de títulos ni tablas.
+- Los links van completos, tal cual figuran en este documento.`;
+
+// Página desde la que escribe la persona: si es la de un trámite, el asistente
+// lo sabe y no le pregunta de qué trámite se trata.
+function contextoDePagina(pagina: string | null): string {
+  const slug = pagina?.match(/^\/tramites\/([^/]+)\/?$/)?.[1];
+  const t = slug ? tramites.find((x) => x.slug === slug) : undefined;
+  if (!t) return '';
+  return `\n\n[CONTEXTO]\nLa persona abrió el chat desde la página de "${t.nombre}". Si su consulta es ambigua, asumí que es sobre ese trámite.`;
+}
 
 // Clasifica la conversación en un trámite. Corre en segundo plano, después de
 // responder, y solo cuando hace falta (ver `registrar`).
@@ -161,7 +184,7 @@ export const POST: APIRoute = async ({ request }) => {
     model: workersai(MODELO, {
       reasoning_effort: 'none' as unknown as null,
     }),
-    system: buildSystemPrompt() + PROMPT_REGISTRO,
+    system: buildSystemPrompt() + PROMPT_REGISTRO + contextoDePagina(pagina),
     messages: await convertToModelMessages(messages),
     tools: { ofrecer_registro: ofrecerRegistro },
     maxOutputTokens: 700,

@@ -22,6 +22,19 @@ interface Constancia {
   porMail: boolean;
 }
 
+// La constancia se guarda en la pestaña con el id de la conversación: si la
+// persona recarga o cambia de página, ve su constancia y no el formulario otra
+// vez (evita registrar la misma consulta dos veces).
+const claveConstancia = (conversacionId: string) => `tocagni-chat-constancia-${conversacionId}`;
+function leerConstancia(conversacionId: string): Constancia | null {
+  try {
+    const v = sessionStorage.getItem(claveConstancia(conversacionId));
+    return v ? (JSON.parse(v) as Constancia) : null;
+  } catch {
+    return null;
+  }
+}
+
 const etiqueta = 'text-[0.65rem] tracking-[0.3em] uppercase font-medium';
 const campo =
   'mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-base text-neutral-700 focus:outline-none focus:border-accent';
@@ -36,7 +49,7 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
   const [web, setWeb] = useState(''); // campo trampa anti-bots
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
-  const [constancia, setConstancia] = useState<Constancia | null>(null);
+  const [constancia, setConstancia] = useState<Constancia | null>(() => leerConstancia(conversacionId));
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -54,13 +67,17 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
       // Conversión en GA4: qué páginas y búsquedas traen consultas. gtag solo existe
       // en producción (Layout.astro), por eso el chequeo.
       window.gtag?.('event', 'consulta_registrada', { tramite: datos.tramite ?? 'otro' });
-      setConstancia({
+      const nueva: Constancia = {
         numero: r.numero ?? '',
         creada: r.creada ?? new Date().toISOString(),
         tramite: r.tramite ?? null,
         enlace: r.enlace ?? null,
         porMail: r.porMail === true,
-      });
+      };
+      try {
+        sessionStorage.setItem(claveConstancia(conversacionId), JSON.stringify(nueva));
+      } catch {}
+      setConstancia(nueva);
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : 'No pudimos enviarlo. Probá de nuevo o escribinos por WhatsApp.');
       setEnviando(false);

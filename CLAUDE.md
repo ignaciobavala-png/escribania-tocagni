@@ -588,6 +588,16 @@ bucket R2 creado; faltan migracion remota y deploy, ver el PLAN). Fase 3
   Email Sending (binding `EMAIL`). El dominio ya estaba dado de alta: registros
   de `cf-bounce.escribaniatocagni.com`. Si el mail falla, la consulta igual se
   guarda y queda una fila `aviso_fallido` en `auditoria`.
+- **Burbuja "asistente completo"** (2026-12-09): la conversacion se guarda en
+  `sessionStorage` y sigue al cambiar de pagina (el lanzador pasa a "Continuar
+  consulta"; "Nueva consulta" la reinicia con otro id). Saludo propio que dice
+  "asistente automatico"; en una pagina de tramite el saludo, la 1ra entrada y el
+  prompt (`contextoDePagina` en `/api/chat`) saben de que tramite se trata.
+  Respuestas con formato minimo (`TextoAsistente.tsx`: links, negrita, listas,
+  sin HTML crudo; los links del sitio muestran el nombre de la pagina y abren en
+  la misma pestana). Puntos de "escribiendo", boton Reintentar, entrada "Ya tengo
+  una consulta". El formulario se ofrece cuando la persona pide avanzar, no ante
+  preguntas informativas (descripcion de la tool + `PROMPT_REGISTRO`).
 - **Enlace personal** `/consulta/<clave>/`: la persona sube documentacion y ve el
   estado. La clave es la unica credencial (el numero es correlativo): esa pagina
   no lleva Analytics, va `no-store` y `no-referrer`. Archivos validados por los

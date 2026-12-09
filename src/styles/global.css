@@ -68,3 +68,15 @@ body {
     animation: none;
   }
 }
+
+/* Puntos de "escribiendo" del asistente (ChatWidget.tsx). */
+@keyframes chat-punto {
+  0%, 60%, 100% { opacity: 0.25; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+.chat-punto {
+  animation: chat-punto 1.1s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-punto { animation: none; opacity: 0.6; }
+}

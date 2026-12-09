@@ -23,6 +23,14 @@ export const REGISTRO = 'Registro Notarial Nº 56';
 export const DIRECCION = 'Av. del Libertador 6328, piso 5º of. 501, Núñez, Ciudad Autónoma de Buenos Aires (a metros del límite con Belgrano)';
 export const HORARIO = 'lunes a viernes de 10 a 18 hs.';
 
+// Nombre de cada página del sitio que el asistente puede enlazar: el widget lo
+// usa como texto del link ("Apostilla de La Haya" en vez de la URL cruda).
+export const paginasDelSitio: Record<string, string> = {
+  '/tramites/': 'Trámites',
+  '/privacidad/': 'Privacidad',
+  ...Object.fromEntries(tramites.map((t) => [urlTramite(t), t.nombre])),
+};
+
 // Preguntas que se ofrecen como atajos en el estado vacio del widget.
 export const preguntasSugeridas = [
   '¿Necesito turno previo para ir?',
