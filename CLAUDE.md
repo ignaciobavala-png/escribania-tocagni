@@ -583,7 +583,7 @@ cron activo). Fase 3
   la pagina de un tramite, "Continuar tu consulta" con historial), mas flecha bronce, panel flotante redondeado en escritorio y pantalla completa en el celular,
   entradas por intencion (01-04), estado abierto/cerrado segun la hora de Buenos
   Aires (`src/lib/horario.ts`, sin feriados) y **constancia con numero de consulta**
-  (`consultas.numero`, correlativo). Dice "Asistente automatico": no hacerlo pasar
+  (`consultas.numero`, correlativo). Dice "asistente virtual" (era "automatico" hasta el 2026-12-09, sonaba robotico): no hacerlo pasar
   por una persona. Cinzel NO se usa aca (es solo la marca).
 - **Aviso por mail** de cada consulta nueva a `administracion@` (solo esa casilla,
   decidido el 2026-12-04), desde `avisos@escribaniatocagni.com` con Cloudflare

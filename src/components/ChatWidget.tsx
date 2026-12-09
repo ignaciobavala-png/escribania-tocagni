@@ -78,12 +78,12 @@ function entradas(tramite?: string) {
   ];
 }
 
-// Saludo del asistente: lo primero que se lee al abrir. Dice que es automático
+// Saludo del asistente: lo primero que se lee al abrir. Dice que es virtual
 // (decisión del 2026-12-04: no hacerlo pasar por una persona).
 function bienvenida(tramite?: string) {
   return tramite
-    ? `Hola, soy el asistente automático de la mesa de entradas. Veo que estás leyendo sobre ${enMinuscula(tramite)}: preguntame lo que necesites o dejá tu consulta registrada para que la escribana la revise.`
-    : 'Hola, soy el asistente automático de la mesa de entradas. Te oriento sobre trámites, requisitos y turnos y, si querés, dejo tu consulta registrada con número para que la escribana la revise.';
+    ? `Hola, gracias por escribirnos. Soy el asistente virtual de la escribanía. Si tenés dudas sobre ${enMinuscula(tramite)}, contame y te oriento. Cuando quieras avanzar, dejamos tu consulta registrada para que la escribana la vea personalmente.`
+    : 'Hola, gracias por escribirnos. Soy el asistente virtual de la escribanía y puedo orientarte sobre trámites, requisitos y turnos. Si querés, dejamos tu consulta registrada para que la escribana la vea personalmente.';
 }
 
 interface Props {
@@ -366,7 +366,7 @@ export default function ChatWidget({ tramite, paginas }: Props) {
             {/* Transparencia: es un asistente automático; la escribana revisa cada consulta. */}
             <div className="shrink-0 bg-neutral-100 border-t border-neutral-200 px-5 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-neutral-400">
               <span>
-                Asistente automático · la escribana revisa cada consulta ·{' '}
+                Asistente virtual · la escribana revisa cada consulta ·{' '}
                 <a href="/privacidad/" target="_blank" className="underline underline-offset-2 hover:text-neutral-600">
                   Privacidad
                 </a>
