@@ -591,8 +591,8 @@ cron activo). Fase 3
   Aires (`src/lib/horario.ts`, sin feriados) y **constancia con numero de consulta**
   (`consultas.numero`, correlativo). Dice "asistente virtual" (era "automatico" hasta el 2026-12-09, sonaba robotico): no hacerlo pasar
   por una persona. Cinzel NO se usa aca (es solo la marca).
-- **Aviso por mail** de cada consulta nueva a `administracion@` (solo esa casilla,
-  decidido el 2026-12-04), desde `avisos@escribaniatocagni.com` con Cloudflare
+- **Aviso por mail** de cada consulta nueva a `administracion@` y, desde el
+  2026-12-09, tambien a `escribaniatocagni@gmail.com` (`DESTINOS` en `src/lib/notificar.ts`), desde `avisos@escribaniatocagni.com` con Cloudflare
   Email Sending (binding `EMAIL`). El dominio ya estaba dado de alta: registros
   de `cf-bounce.escribaniatocagni.com`. Si el mail falla, la consulta igual se
   guarda y queda una fila `aviso_fallido` en `auditoria`.
