@@ -108,6 +108,7 @@ export default function ChatWidget({ tramite, paginas }: Props) {
 
   // Recupera la conversación guardada después de hidratar (en el server no hay sessionStorage).
   useEffect(() => {
+    setAtencion(estadoAtencion());
     setConversacionId(idConversacion());
     const guardados = leerMensajes();
     if (guardados.length) {
@@ -383,15 +384,55 @@ export default function ChatWidget({ tramite, paginas }: Props) {
         </>
       )}
 
-      {/* Lanzador: una píldora mínima con la acción. Al abrir, el título es "Mesa de entradas". */}
+      {/* Lanzador (2026-12-09): dice qué hay adentro y si la oficina está abierta,
+          en vez de un "Iniciar consulta" genérico. Arriba, "Mesa de entradas" con el
+          estado; abajo, la acción según el contexto (historial > trámite > general). */}
       {!open && (
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Abrir la mesa de entradas"
-          className="fixed z-50 bottom-5 right-5 md:bottom-7 md:right-7 rounded-full bg-primary hover:bg-primary-light px-6 py-3.5 text-white text-[0.8rem] tracking-[0.2em] uppercase shadow-[0_12px_32px_-10px_rgb(26_41_64/0.65)] ring-1 ring-white/10 transition-all hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent chat-launcher-in"
+          className="group fixed z-50 bottom-5 right-5 md:bottom-7 md:right-7 max-w-[calc(100vw-2.5rem)] flex items-center gap-3.5 rounded-full bg-primary hover:bg-primary-light pl-5 pr-2 py-2 text-left text-white shadow-[0_14px_36px_-10px_rgb(26_41_64/0.7)] ring-1 ring-white/10 transition-all hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent chat-launcher-in"
         >
-          {hayHistorial ? 'Continuar consulta' : 'Iniciar consulta'}
+          <span className="min-w-0 leading-tight">
+            <span className="flex items-center gap-1.5 text-[0.6rem] tracking-[0.25em] uppercase text-white/55">
+              {atencion && (
+                <span
+                  className={`inline-block w-1.5 h-1.5 rounded-full ${atencion.abierto ? 'bg-[#4fae86]' : 'bg-accent'}`}
+                  aria-hidden="true"
+                />
+              )}
+              Mesa de entradas{atencion && <span className="hidden sm:inline">· {atencion.abierto ? 'abierto ahora' : 'fuera de horario'}</span>}
+            </span>
+            <span className="block mt-0.5 font-serif text-[1.05rem] truncate">
+              {hayHistorial ? (
+                'Continuar tu consulta'
+              ) : tramite ? (
+                // En el celular, un nombre largo se cortaría: ahí dice "este trámite".
+                tramite.length > 18 ? (
+                  <>
+                    <span className="md:hidden">Consultar este trámite</span>
+                    <span className="hidden md:inline">Consultar sobre {enMinuscula(tramite)}</span>
+                  </>
+                ) : (
+                  `Consultar sobre ${enMinuscula(tramite)}`
+                )
+              ) : (
+                <>
+                  <span className="md:hidden">Iniciar una consulta</span>
+                  <span className="hidden md:inline">Consultas, turnos y documentación</span>
+                </>
+              )}
+            </span>
+          </span>
+          <span
+            className="flex-none grid place-items-center w-10 h-10 rounded-full bg-accent text-primary-dark transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
         </button>
       )}
     </>
