@@ -526,6 +526,12 @@ Asistente de soporte flotante que responde con la informacion del sitio. **En pr
 El corpus **no se escribe a mano**: sale de los mismos archivos que pintan la
 pagina, asi que el bot no puede decir algo que la web no diga.
 
+**Excepcion: `src/data/conocimiento.ts`** (2026-12-09). Conocimiento de fondo que
+no esta en el sitio, sacado de los PDF que dejo la escribania (Ley 404, cuadro de
+magnitudes, arancel y valores del Colegio): quien elige al escribano, actas,
+copias, registro de testamentos, conceptos de lo que se paga, UIF. **Sin montos**:
+los numeros vencen y son la fase 3 (`estimar_costo`). Cada tema cita su fuente.
+
 ### Binding
 
 - No hay secret: el modelo corre en la cuenta de Cloudflare. Sin el binding `AI`

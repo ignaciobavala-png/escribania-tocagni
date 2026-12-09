@@ -5,6 +5,9 @@
 // cambia, el asistente cambia con el. No puede contestar algo que la web no
 // diga ni al reves.
 //
+// Excepcion: `conocimiento.ts` (Ley 404 y normas del Colegio, sin montos) no
+// esta en el sitio; lo aporto la escribania como conocimiento de fondo.
+//
 // Se usa `Datos reales` de CLAUDE.md para los hechos que no viven en un archivo
 // de datos (trayectoria, registro notarial, turno previo).
 
@@ -12,6 +15,7 @@ import { servicios, desarrollo, etapasDesarrollo } from './servicios';
 import { faqs } from './faqs';
 import { tramites, preguntasDe, urlTramite } from './tramites';
 import { phoneDisplay, phoneWhatsapp, email } from './contacto';
+import { bloqueConocimiento } from './conocimiento';
 
 export const AGENT_NAME = 'Asistente';
 
@@ -81,7 +85,7 @@ Se atiende con turno previo. Para una respuesta más ágil, recomendá WhatsApp.
 ${bloqueServicios()}
 
 [PREGUNTAS FRECUENTES]
-${bloqueFaqs()}${bloqueTramites()}
+${bloqueFaqs()}${bloqueTramites()}${bloqueConocimiento()}
 
 [REGLAS]
 - Hablá en español rioplatense, con voseo ("vos", "podés", "tenés"), en tono
