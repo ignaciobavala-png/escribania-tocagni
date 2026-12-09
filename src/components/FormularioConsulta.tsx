@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cuestionarioDe } from '../data/cuestionarios';
-import CuestionarioConsulta, { cuestionarioRespondido } from './CuestionarioConsulta';
+import CamposCuestionario, { cuestionarioCompleto, preguntasVisibles } from './CuestionarioConsulta';
 
 export interface DatosConsulta {
   tramite?: string;
@@ -52,11 +52,10 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
   const [constancia, setConstancia] = useState<Constancia | null>(() => leerConstancia(conversacionId));
-  // Paso intermedio (data/cuestionarios.ts): si el trámite tiene cuestionario, se
-  // responde acá antes de ofrecer mandar documentación. La clave sale del enlace.
+  // Paso intermedio (data/cuestionarios.ts): si el trámite tiene cuestionario, sus
+  // preguntas van primero en esta misma tarjeta y viajan con los datos en un solo envío.
   const cuestionario = cuestionarioDe(datos.tramite);
-  const clave = constancia?.enlace?.match(/\/consulta\/([^/]+)\//)?.[1] ?? null;
-  const [respondido, setRespondido] = useState(() => (clave ? cuestionarioRespondido(clave) : false));
+  const [valores, setValores] = useState<Record<string, string>>({});
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -67,7 +66,16 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
       const res = await fetch('/api/consulta', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...datos, nombre, contacto, acepta, web, conversacionId }),
+        body: JSON.stringify({
+          ...datos,
+          nombre,
+          contacto,
+          acepta,
+          web,
+          conversacionId,
+          // Solo lo que aplica: si cambió de jurisdicción, la respuesta que ya no corresponde no viaja.
+          respuestas: cuestionario ? Object.fromEntries(preguntasVisibles(cuestionario, valores).map((p) => [p.id, valores[p.id] ?? ''])) : undefined,
+        }),
       });
       const r = (await res.json().catch(() => ({}))) as Partial<Constancia> & { error?: string };
       if (!res.ok) throw new Error(r.error);
@@ -118,22 +126,8 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
           La escribanía se va a comunicar con vos por el medio que dejaste, de lunes a viernes de 10 a 18 hs.
           {constancia.numero && <> Si nos escribís, mencioná el número de consulta.</>}
         </p>
-        {constancia.enlace && cuestionario && clave && !respondido ? (
-          <>
-            <CuestionarioConsulta cuestionario={cuestionario} clave={clave} onListo={() => setRespondido(true)} />
-            <p className="mt-3 text-sm text-neutral-500 leading-relaxed">
-              ¿Preferís hacerlo después? Lo tenés en tu{' '}
-              <a href={constancia.enlace} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-primary">
-                enlace personal
-              </a>
-              {constancia.porMail ? ', que también te mandamos por mail.' : '.'}
-            </p>
-          </>
-        ) : constancia.enlace && (
+        {constancia.enlace && (
           <div className="mt-4 pt-4 border-t border-neutral-200">
-            {cuestionario && respondido && (
-              <p role="status" className="mb-3 text-base text-neutral-600">Gracias, recibimos tus respuestas.</p>
-            )}
             <a
               href={constancia.enlace}
               target="_blank"
@@ -156,8 +150,15 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
     <form onSubmit={enviar} className="relative bg-white border border-neutral-200 rounded-2xl p-5 space-y-4 shadow-[0_10px_30px_-18px_rgb(26_41_64/0.4)]">
       <div>
         <p className={`${etiqueta} text-neutral-400`}>Registrar consulta</p>
-        <p className="mt-1 text-base text-neutral-600">Dejanos tus datos y la escribanía te contacta.</p>
+        <p className="mt-1 text-base text-neutral-600">
+          {cuestionario ? 'Unas preguntas sobre tu trámite y tus datos, y la escribanía te contacta.' : 'Dejanos tus datos y la escribanía te contacta.'}
+        </p>
       </div>
+      {cuestionario && (
+        <div className="pb-4 border-b border-neutral-200">
+          <CamposCuestionario cuestionario={cuestionario} valores={valores} onCambio={(id, v) => setValores((prev) => ({ ...prev, [id]: v }))} />
+        </div>
+      )}
       <label className="block">
         <span className={`${etiqueta} text-neutral-500`}>Nombre</span>
         <input value={nombre} onChange={(e) => setNombre(e.target.value)} required maxLength={120} autoComplete="name" className={campo} />
@@ -200,7 +201,7 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
       )}
       <button
         type="submit"
-        disabled={enviando || !nombre.trim() || !contacto.trim() || !acepta}
+        disabled={enviando || !nombre.trim() || !contacto.trim() || !acepta || (!!cuestionario && !cuestionarioCompleto(cuestionario, valores))}
         className="w-full rounded-full bg-primary hover:bg-primary-light disabled:opacity-40 text-white py-3 text-sm tracking-[0.2em] uppercase transition-colors"
       >
         {enviando ? 'Registrando…' : 'Registrar consulta'}

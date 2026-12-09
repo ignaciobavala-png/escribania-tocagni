@@ -616,8 +616,12 @@ cron activo). Fase 3
 - **Cuestionario por tramite** (2026-12-09, pedido de Ines: un paso intermedio
   entre registrar la consulta y mandar archivos). Preguntas en
   `src/data/cuestionarios.ts` (si/no, opciones o texto, obligatorias,
-  dependientes de otra con `si`), validacion en `src/lib/cuestionario.ts`. Se
-  responde en la tarjeta del chat despues de la constancia o en
+  dependientes de otra con `si`), validacion en `src/lib/cuestionario.ts`. En el
+  chat las preguntas van **antes del nombre y el contacto, en la misma tarjeta
+  "Registrar consulta" y en un solo envio** (pedido de Ines: primero las
+  preguntas, despues los datos). Hay cuestionario de compraventa (precio,
+  jurisdiccion, unica propiedad si es fuera de CABA) y de actas (tipo de acta).
+  Si una consulta entra sin respuestas, se responden en
   `/consulta/<clave>/` (sin JS: las dependientes se muestran con `:has()`);
   ahi **no se ofrece subir archivos hasta responder**, salvo que la consulta
   este en "esperando documentacion". Respuestas en `consultas.cuestionario`

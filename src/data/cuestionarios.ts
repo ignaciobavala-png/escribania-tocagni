@@ -2,7 +2,8 @@
 // mandar documentación (pedido de la escribanía, 2026-12-09).
 //
 // Lo usan tres lugares, todos desde acá:
-//   - la tarjeta del chat (CuestionarioConsulta.tsx), justo después de la constancia;
+//   - la tarjeta "Registrar consulta" del chat (CuestionarioConsulta.tsx): las preguntas
+//     van ANTES del nombre y el contacto, y se envían juntas (pedido de la escribanía);
 //   - la página del enlace personal (/consulta/<clave>/), si no se completó en el chat;
 //   - el endpoint /api/consulta/<clave>/cuestionario, que valida con lib/cuestionario.ts.
 //
@@ -69,6 +70,20 @@ export const cuestionarios: Cuestionario[] = [
         tipo: 'si_no',
         obligatoria: true,
         si: { pregunta: 'jurisdiccion', es: ['Provincia de Buenos Aires', 'Otra provincia'] },
+      },
+    ],
+  },
+  {
+    // Pedido de la escribanía (2026-12-09): en actas, saber de qué tipo es.
+    tramite: 'actas-notariales',
+    intro: 'Para orientarte mejor, contanos qué tipo de acta necesitás.',
+    preguntas: [
+      {
+        id: 'tipo_acta',
+        texto: '¿Qué tipo de acta necesitás?',
+        tipo: 'opcion',
+        opciones: ['Acta de constatación', 'Acta de manifestación', 'Acta de notificación o intimación', 'Otra o no lo sé'],
+        obligatoria: true,
       },
     ],
   },

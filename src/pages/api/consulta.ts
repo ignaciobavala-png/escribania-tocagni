@@ -4,6 +4,7 @@ import { URGENCIAS, auditar, esTramite, esUrgencia, nombreTramite, numeroConsult
 import { avisarALaEscribania, escribirALaPersona } from '../../lib/notificar';
 import { enlaceConsulta, nuevaClave } from '../../lib/archivos';
 import { cuestionarioDe } from '../../data/cuestionarios';
+import { validar, type Respuesta } from '../../lib/cuestionario';
 
 // Endpoint PÚBLICO: lo llama el formulario que el asistente muestra en el chat.
 // El nombre y el contacto viajan acá y NUNCA pasan por el modelo. Como
@@ -54,6 +55,17 @@ export const POST: APIRoute = async ({ request, url }) => {
   const resumen = limpiar(b.resumen, 1000) || null;
   const conversacionId = typeof b.conversacionId === 'string' && UUID.test(b.conversacionId) ? b.conversacionId : null;
 
+  // Cuestionario del trámite: la tarjeta lo manda junto con los datos. Si el
+  // trámite lo tiene y vino, se valida; si no vino (consulta sin trámite claro,
+  // versión vieja del widget), la consulta entra igual y se responde en el enlace.
+  const cuestionario = cuestionarioDe(tramite);
+  let respuestas: Respuesta[] | null = null;
+  if (cuestionario && b.respuestas && typeof b.respuestas === 'object') {
+    const r = validar(cuestionario, b.respuestas as Record<string, unknown>);
+    if (!r.ok) return Response.json({ error: r.error }, { status: 400 });
+    respuestas = r.respuestas.length ? r.respuestas : null;
+  }
+
   const recientes = await env.DB.prepare(
     `SELECT count(*) AS n FROM consultas WHERE creada > strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-1 hour')`,
   ).first<{ n: number }>();
@@ -67,10 +79,11 @@ export const POST: APIRoute = async ({ request, url }) => {
   // El número sale en la misma sentencia (D1 serializa las escrituras, así que no se repite).
   const [insercion] = await env.DB.batch<{ numero: number; creada: string }>([
     env.DB.prepare(
-      `INSERT INTO consultas (id, numero, clave, nombre, contacto, tramite, urgencia, resumen, conversacion_id)
-       VALUES (?, (SELECT coalesce(max(numero), 0) + 1 FROM consultas), ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO consultas (id, numero, clave, nombre, contacto, tramite, urgencia, resumen, conversacion_id, cuestionario, cuestionario_respondido)
+       VALUES (?, (SELECT coalesce(max(numero), 0) + 1 FROM consultas), ?, ?, ?, ?, ?, ?, ?, ?,
+               CASE WHEN ? IS NULL THEN NULL ELSE strftime('%Y-%m-%dT%H:%M:%SZ', 'now') END)
        RETURNING numero, creada`,
-    ).bind(id, clave, nombre, contacto, tramite, urgencia, resumen, conversacionId),
+    ).bind(id, clave, nombre, contacto, tramite, urgencia, resumen, conversacionId, respuestas && JSON.stringify(respuestas), respuestas && 1),
     // Si la conversación todavía no se registró (carrera con el chat), el UPDATE no hace nada:
     // el panel igual la encuentra por consultas.conversacion_id.
     env.DB.prepare('UPDATE conversaciones SET consulta_id = ? WHERE id = ?').bind(id, conversacionId),
@@ -93,6 +106,7 @@ export const POST: APIRoute = async ({ request, url }) => {
           `Trámite: ${nombreTramite(tramite)}`,
           `Urgencia: ${URGENCIAS[urgencia]}`,
           '',
+          ...(respuestas ? ['Respuestas sobre el trámite:', ...respuestas.map((x) => `- ${x.pregunta} ${x.respuesta}`), ''] : []),
           resumen ? `Resumen del asistente:\n${resumen}` : 'Sin resumen.',
           '',
           `Verla en el panel (con la conversación completa): ${new URL(`/admin/consultas/${id}`, url.origin).href}`,
@@ -118,7 +132,7 @@ export const POST: APIRoute = async ({ request, url }) => {
           `Registramos tu consulta Nº ${numeroConsulta(numero)}${tramite && tramite !== 'otro' ? ` (${nombreTramite(tramite)})` : ''}.`,
           'La escribanía se va a comunicar con vos de lunes a viernes de 10 a 18 hs.',
           '',
-          cuestionarioDe(tramite)
+          cuestionario && !respuestas
             ? 'Desde este enlace podés responder unas preguntas cortas sobre tu trámite, mandarnos documentación y ver en qué estado está tu consulta:'
             : 'Desde este enlace podés mandarnos documentación y ver en qué estado está tu consulta:',
           enlace,
