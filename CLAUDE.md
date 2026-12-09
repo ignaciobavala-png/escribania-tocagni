@@ -579,7 +579,7 @@ cron activo). Fase 3
 - **UI "Mesa de entradas"** (2026-12-04): el widget no se presenta como chatbot
   sino como la recepcion de la escribania. Lanzador (rediseñado el 2026-12-09): pildora de dos lineas, arriba
   "Mesa de entradas" con el estado (punto verde, "abierto ahora") y abajo la accion
-  segun el contexto ("Consultas, turnos y documentacion", "Consultar sobre X" en
+  segun el contexto ("Consultas y turnos", "Consultar sobre X" en
   la pagina de un tramite, "Continuar tu consulta" con historial), mas flecha bronce, panel flotante redondeado en escritorio y pantalla completa en el celular,
   entradas por intencion (01-04), estado abierto/cerrado segun la hora de Buenos
   Aires (`src/lib/horario.ts`, sin feriados) y **constancia con numero de consulta**

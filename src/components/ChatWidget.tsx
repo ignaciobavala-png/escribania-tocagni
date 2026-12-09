@@ -418,10 +418,7 @@ export default function ChatWidget({ tramite, paginas }: Props) {
                   `Consultar sobre ${enMinuscula(tramite)}`
                 )
               ) : (
-                <>
-                  <span className="md:hidden">Iniciar una consulta</span>
-                  <span className="hidden md:inline">Consultas, turnos y documentación</span>
-                </>
+                'Consultas y turnos'
               )}
             </span>
           </span>
