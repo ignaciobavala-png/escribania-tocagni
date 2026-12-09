@@ -2,14 +2,22 @@
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import { env } from 'cloudflare:workers';
 import { numeroConsulta, ESTADOS, URGENCIAS, fechaCorta, nombreTramite, type Estado, type LineaTranscript, type Urgencia } from '../../../lib/consultas';
+import { MAX_POR_CONSULTA, RETENCION_MESES, enlaceConsulta, tamanoLegible } from '../../../lib/archivos';
 
 export const prerender = false;
 
 const { id } = Astro.params;
 const c = await env.DB.prepare('SELECT * FROM consultas WHERE id = ?')
   .bind(id)
-  .first<{ id: string; numero: number | null; creada: string; nombre: string; contacto: string; tramite: string | null; urgencia: Urgencia; estado: Estado; resumen: string | null; nota: string | null; conversacion_id: string | null }>();
+  .first<{ id: string; numero: number | null; creada: string; nombre: string; contacto: string; tramite: string | null; urgencia: Urgencia; estado: Estado; resumen: string | null; nota: string | null; conversacion_id: string | null; clave: string | null }>();
 if (!c) return Astro.redirect('/admin/');
+
+const archivos = (
+  await env.DB.prepare('SELECT id, nombre, tipo, tamano, subido, borrado FROM archivos WHERE consulta_id = ? ORDER BY subido')
+    .bind(c.id)
+    .all<{ id: string; nombre: string; tipo: string; tamano: number; subido: string; borrado: string | null }>()
+).results;
+const enlace = c.clave ? enlaceConsulta(c.clave, Astro.url.origin) : null;
 
 const conv = c.conversacion_id
   ? await env.DB.prepare('SELECT pagina, transcript FROM conversaciones WHERE id = ?').bind(c.conversacion_id).first<{ pagina: string | null; transcript: string | null }>()
@@ -25,14 +33,21 @@ const primerNombre = c.nombre.trim().split(/\s+/)[0] ?? '';
 const tramiteTexto = nombreTramite(c.tramite);
 const sobre = c.tramite && c.tramite !== 'otro' ? ` sobre ${tramiteTexto[0].toLowerCase()}${tramiteTexto.slice(1)}` : '';
 const mensaje = `Hola ${primerNombre}, te escribimos de Escribanía Tocagni por tu consulta Nº ${numeroConsulta(c.numero)}${sobre}.`;
-const wa =
-  !esMail && digitos.length >= 8
-    ? `https://wa.me/${digitos.startsWith('54') ? digitos : `549${digitos.replace(/^0/, '').replace(/^15/, '')}`}?text=${encodeURIComponent(mensaje)}`
-    : null;
-const mailto = esMail
-  ? `mailto:${c.contacto}?subject=${encodeURIComponent(`Consulta Nº ${numeroConsulta(c.numero)} · Escribanía Tocagni`)}&body=${encodeURIComponent(`${mensaje}\n\n`)}`
+const waNumero = !esMail && digitos.length >= 8 ? (digitos.startsWith('54') ? digitos : `549${digitos.replace(/^0/, '').replace(/^15/, '')}`) : null;
+const asunto = encodeURIComponent(`Consulta Nº ${numeroConsulta(c.numero)} · Escribanía Tocagni`);
+const contactar = (texto: string) => ({
+  wa: waNumero ? `https://wa.me/${waNumero}?text=${encodeURIComponent(texto)}` : null,
+  mailto: esMail ? `mailto:${c.contacto}?subject=${asunto}&body=${encodeURIComponent(`${texto}\n\n`)}` : null,
+});
+const { wa, mailto } = contactar(mensaje);
+// Pedido de documentación: mismo saludo + el enlace personal para subir archivos.
+const pedido = enlace
+  ? contactar(`${mensaje} Para avanzar necesitamos documentación. Podés mandarla desde este enlace, que es personal: ${enlace}`)
   : null;
-const guardado = Astro.url.searchParams.get('ok') === '1';
+const q = Astro.url.searchParams;
+const guardado = q.get('ok') === '1';
+const recienPedido = q.get('pedido') === '1';
+const vigentes = archivos.filter((a) => !a.borrado).length;
 ---
 
 <AdminLayout title={c.nombre}>
@@ -51,6 +66,59 @@ const guardado = Astro.url.searchParams.get('ok') === '1';
         {wa && <a href={wa} target="_blank" rel="noopener" class="bg-whatsapp hover:bg-whatsapp-dark text-white rounded-full px-5 py-2 text-sm tracking-wide transition-colors">WhatsApp</a>}
         {mailto && <a href={mailto} class="bg-primary hover:bg-primary-light text-white rounded-full px-5 py-2 text-sm tracking-wide transition-colors">Mail</a>}
       </div>
+
+      <section class="mt-8 bg-white border border-neutral-200 p-5 rounded-2xl shadow-[0_8px_30px_-18px_rgb(26_41_64/0.35)]">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <p class="text-xs tracking-[0.25em] uppercase text-neutral-400">Documentación · {vigentes} de {MAX_POR_CONSULTA}</p>
+          {c.estado !== 'cerrada' && (
+            <form method="post" action={`/api/admin/consultas/${c.id}/pedir`}>
+              <button class="text-sm rounded-full border border-primary/30 text-primary hover:bg-primary hover:text-white px-4 py-1.5 transition-colors">Pedir documentación</button>
+            </form>
+          )}
+        </div>
+
+        {recienPedido && pedido && (
+          <div role="status" class="mt-4 rounded-xl bg-accent/10 p-4">
+            <p class="text-neutral-700">Quedó en <strong>Esperando documentación</strong>. Mandale el pedido con su enlace:</p>
+            <div class="mt-3 flex gap-3">
+              {pedido.wa && <a href={pedido.wa} target="_blank" rel="noopener" class="bg-whatsapp hover:bg-whatsapp-dark text-white rounded-full px-5 py-2 text-sm tracking-wide transition-colors">WhatsApp</a>}
+              {pedido.mailto && <a href={pedido.mailto} class="bg-primary hover:bg-primary-light text-white rounded-full px-5 py-2 text-sm tracking-wide transition-colors">Mail</a>}
+            </div>
+          </div>
+        )}
+
+        {archivos.length === 0 ? (
+          <p class="mt-3 text-neutral-400">Todavía no mandó archivos.</p>
+        ) : (
+          <ul class="mt-3 divide-y divide-neutral-200">
+            {archivos.map((a) => (
+              <li class="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
+                {a.borrado ? (
+                  <span class="flex-1 min-w-0 text-neutral-400 line-through break-all">{a.nombre}</span>
+                ) : (
+                  <a href={`/api/admin/archivos/${a.id}`} target="_blank" class="flex-1 min-w-0 text-primary underline underline-offset-4 break-all">{a.nombre}</a>
+                )}
+                <span class="text-sm text-neutral-400 tabular-nums">
+                  {a.borrado ? `borrado el ${fechaCorta(a.borrado)}` : `${tamanoLegible(a.tamano)} · ${fechaCorta(a.subido)}`}
+                </span>
+                {!a.borrado && (
+                  <form method="post" action={`/api/admin/archivos/${a.id}`} onsubmit="return confirm('¿Borrar este archivo? No se puede deshacer.')">
+                    <button class="text-sm text-neutral-400 hover:text-red-700">Borrar</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {enlace && (
+          <label class="block mt-4">
+            <span class="text-xs tracking-[0.2em] uppercase text-neutral-400">Enlace personal de la consulta</span>
+            <input readonly value={enlace} class="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2 text-sm text-neutral-500" onfocus="this.select()" />
+          </label>
+        )}
+        <p class="mt-3 text-sm text-neutral-400">Los archivos se borran solos a los {RETENCION_MESES} meses de subidos.</p>
+      </section>
 
       {c.resumen && (
         <div class="mt-8 bg-white border border-neutral-200 p-5 rounded-2xl shadow-[0_8px_30px_-18px_rgb(26_41_64/0.35)]">

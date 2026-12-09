@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
-import { auditar, esEstado } from '../../../../lib/consultas';
+import { auditar, esEstado } from '../../../../../lib/consultas';
 
 export const prerender = false;
 

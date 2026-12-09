@@ -6,6 +6,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Contacto from '../components/Contacto.astro';
 import { email } from '../data/contacto';
+import { RETENCION_MESES } from '../lib/archivos';
 ---
 
 <Layout
@@ -42,6 +43,11 @@ import { email } from '../data/contacto';
             <li>
               <strong>Tu nombre y tu teléfono o mail</strong>, solo si los dejás en el formulario del
               asistente para que la escribanía te contacte.
+            </li>
+            <li>
+              <strong>La documentación que nos mandes</strong> desde el enlace personal de tu consulta
+              (PDF o fotos). La ve solo la escribanía y se borra automáticamente a los {RETENCION_MESES}{' '}
+              meses de recibida.
             </li>
           </ul>
         </div>

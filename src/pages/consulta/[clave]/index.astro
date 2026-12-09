@@ -1,0 +1,165 @@
+---
+// Enlace personal de una consulta (/consulta/<clave>/): la persona vuelve con él
+// para mandar documentación y ver en qué estado está. Lo recibe en la constancia
+// del chat, por mail si dejó uno, o desde el panel cuando la escribanía le pide
+// documentos. Sin JavaScript: el formulario es multipart común y vuelve con ?ok/?error.
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Contacto from '../../../components/Contacto.astro';
+import { env } from 'cloudflare:workers';
+import { fechaCorta, nombreTramite, numeroConsulta, type Estado } from '../../../lib/consultas';
+import { MAX_BYTES, MAX_POR_CONSULTA, TIPOS, esClave, tamanoLegible } from '../../../lib/archivos';
+import { phoneWhatsapp } from '../../../data/contacto';
+
+export const prerender = false;
+
+// La clave va en la URL: que no la guarde ninguna caché, que no viaje como
+// referrer a otros sitios y que no se indexe. Por eso tampoco hay Analytics (noindex).
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+
+const { clave } = Astro.params;
+const c = esClave(clave)
+  ? await env.DB.prepare('SELECT id, numero, creada, nombre, tramite, estado FROM consultas WHERE clave = ?')
+      .bind(clave)
+      .first<{ id: string; numero: number | null; creada: string; nombre: string; tramite: string | null; estado: Estado }>()
+  : null;
+if (!c) Astro.response.status = 404;
+
+const archivos = c
+  ? (
+      await env.DB.prepare('SELECT nombre, tamano, subido, borrado FROM archivos WHERE consulta_id = ? ORDER BY subido')
+        .bind(c.id)
+        .all<{ nombre: string; tamano: number; subido: string; borrado: string | null }>()
+    ).results
+  : [];
+// Los borrados (por la escribanía o por vencidos) no cuentan para el tope.
+const quedan = MAX_POR_CONSULTA - archivos.filter((a) => !a.borrado).length;
+const cerrada = c?.estado === 'cerrada';
+
+// Estado contado a la persona, no como lo ve la escribanía.
+const ESTADO_PERSONA: Record<Estado, [string, string]> = {
+  nueva: ['Recibida', 'La escribanía todavía no la revisó. Te contacta de lunes a viernes de 10 a 18 hs.'],
+  en_curso: ['En curso', 'La escribanía está trabajando en tu consulta.'],
+  esperando_documentacion: ['Esperando tu documentación', 'Para avanzar, la escribanía necesita que le mandes documentos. Podés subirlos acá abajo.'],
+  cerrada: ['Cerrada', 'Esta consulta está cerrada. Si necesitás algo más, escribinos por WhatsApp.'],
+};
+
+const q = Astro.url.searchParams;
+const subidos = Number(q.get('ok') ?? 0);
+const ERRORES: Record<string, string> = {
+  vacio: 'No elegiste ningún archivo.',
+  tipo: 'Solo se aceptan PDF, JPG o PNG.',
+  grande: `Cada archivo puede pesar hasta ${tamanoLegible(MAX_BYTES)}.`,
+  cantidad: `Se pueden mandar hasta ${MAX_POR_CONSULTA} archivos por consulta.`,
+  acepta: 'Necesitamos tu conformidad para guardar los archivos.',
+  cerrada: 'La consulta está cerrada: ya no se pueden sumar archivos.',
+  limite: 'Subiste varios archivos seguidos. Probá de nuevo en un minuto.',
+  falla: 'No pudimos guardar los archivos. Probá de nuevo o mandalos por WhatsApp.',
+};
+const error = ERRORES[q.get('error') ?? ''];
+const etiqueta = 'text-xs tracking-[0.3em] uppercase text-neutral-400';
+const wa = c ? `https://wa.me/${phoneWhatsapp}?text=${encodeURIComponent(`Hola, les escribo por mi consulta Nº ${numeroConsulta(c.numero)}.`)}` : `https://wa.me/${phoneWhatsapp}`;
+---
+
+<Layout title={c ? `Consulta Nº ${numeroConsulta(c.numero)} — Escribanía Tocagni` : 'Consulta no encontrada — Escribanía Tocagni'} description="Seguimiento de tu consulta en Escribanía Tocagni." noindex>
+  <Header />
+  <main>
+    <section class="bg-primary px-6 pt-32 md:pt-36 pb-14 md:pb-16">
+      <div class="mx-auto max-w-3xl">
+        <div class="w-16 h-px bg-accent mb-8" />
+        <p class="text-sm tracking-[0.3em] uppercase text-accent">Mesa de entradas</p>
+        <h1 class="font-serif text-white text-4xl md:text-5xl tracking-tight mt-3">
+          {c ? `Consulta Nº ${numeroConsulta(c.numero)}` : 'No encontramos esta consulta'}
+        </h1>
+        {c && <p class="mt-4 text-lg text-white/70">{nombreTramite(c.tramite)} · registrada el {fechaCorta(c.creada)} hs</p>}
+      </div>
+    </section>
+
+    <section class="px-6 py-16 md:py-20">
+      <div class="mx-auto max-w-3xl space-y-12 text-lg leading-relaxed text-neutral-600">
+        {
+          !c ? (
+            <p>
+              El enlace no es válido o está incompleto. Si copiaste el enlace de un mail, revisá que esté entero; si no, escribinos por{' '}
+              <a href={wa} class="underline underline-offset-4 hover:text-primary">WhatsApp</a> y te ayudamos.
+            </p>
+          ) : (
+            <>
+              <div>
+                <p class={etiqueta}>Estado</p>
+                <p class="font-serif text-3xl text-primary mt-2">{ESTADO_PERSONA[c.estado][0]}</p>
+                <p class="mt-2">{ESTADO_PERSONA[c.estado][1]}</p>
+              </div>
+
+              <div>
+                <div class="w-16 h-px bg-accent mb-6" />
+                <h2 class="font-serif text-3xl text-primary tracking-tight">Documentación</h2>
+                {archivos.length === 0 ? (
+                  <p class="mt-3">Todavía no mandaste archivos.</p>
+                ) : (
+                  <ul class="mt-5 divide-y divide-neutral-200 border-y border-neutral-200">
+                    {archivos.map((a) => (
+                      <li class="flex flex-wrap items-baseline justify-between gap-x-6 py-3 text-base">
+                        <span class="text-neutral-700 break-all">{a.nombre}</span>
+                        <span class="text-neutral-400 tabular-nums">
+                          {a.borrado ? 'eliminado' : `${tamanoLegible(a.tamano)} · ${fechaCorta(a.subido)}`}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {subidos > 0 && (
+                  <p role="status" class="mt-5 text-base text-whatsapp">
+                    {subidos === 1 ? 'Recibimos el archivo.' : `Recibimos los ${subidos} archivos.`} La escribanía ya tiene aviso.
+                  </p>
+                )}
+                {error && <p role="alert" class="mt-5 text-base text-red-700">{error}</p>}
+
+                {cerrada ? null : quedan <= 0 ? (
+                  <p class="mt-6 text-base">
+                    Ya mandaste {MAX_POR_CONSULTA} archivos, el máximo por consulta. Si hace falta algo más, la escribanía te lo va a pedir.
+                  </p>
+                ) : (
+                  <form method="post" action={`/api/consulta/${clave}/archivos`} enctype="multipart/form-data" class="mt-8 space-y-5">
+                    <label class="block">
+                      <span class={etiqueta}>Archivos</span>
+                      <input
+                        type="file"
+                        name="archivos"
+                        multiple
+                        required
+                        accept={Object.keys(TIPOS).join(',')}
+                        class="mt-2 block w-full text-base text-neutral-600 file:mr-4 file:border-0 file:bg-primary file:text-white file:px-5 file:py-2.5 file:text-sm file:tracking-[0.15em] file:uppercase hover:file:bg-primary-light file:cursor-pointer"
+                      />
+                      <span class="mt-2 block text-base text-neutral-500">
+                        PDF, JPG o PNG, hasta {tamanoLegible(MAX_BYTES)} cada uno. {quedan === MAX_POR_CONSULTA ? `Hasta ${MAX_POR_CONSULTA} por consulta.` : quedan === 1 ? 'Podés mandar 1 más.' : `Podés mandar ${quedan} más.`} Una foto
+                        nítida del documento alcanza.
+                      </span>
+                    </label>
+                    <label class="flex items-start gap-3 text-base text-neutral-500">
+                      <input type="checkbox" name="acepta" value="1" required class="mt-1.5 accent-primary" />
+                      <span>
+                        Acepto que la escribanía guarde estos archivos para gestionar mi consulta.{' '}
+                        <a href="/privacidad/" target="_blank" class="underline underline-offset-2 hover:text-primary">Privacidad</a>
+                      </span>
+                    </label>
+                    <button class="bg-primary hover:bg-primary-light text-white px-8 py-3 text-sm tracking-[0.2em] uppercase transition-colors">Enviar</button>
+                  </form>
+                )}
+              </div>
+
+              <p class="text-base text-neutral-500 border-t border-neutral-200 pt-6">
+                Este enlace es personal: no lo compartas. ¿Dudas? Escribinos por{' '}
+                <a href={wa} class="underline underline-offset-4 hover:text-primary">WhatsApp</a> mencionando el número de consulta.
+              </p>
+            </>
+          )
+        }
+      </div>
+    </section>
+    <Contacto />
+  </main>
+</Layout>

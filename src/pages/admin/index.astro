@@ -2,6 +2,7 @@
 // Consultas identificadas + tablero del mes. Filtros por GET, sin JavaScript.
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { env } from 'cloudflare:workers';
+import { estaDemorada } from '../../lib/horario';
 import { numeroConsulta, ESTADOS, TRAMITES, esEstado, esTramite, fechaCorta, nombreTramite, URGENCIAS, type Estado, type Urgencia } from '../../lib/consultas';
 
 export const prerender = false;
@@ -47,9 +48,11 @@ const where = filtros.length ? `WHERE ${filtros.join(' AND ')}` : '';
 const db = env.DB;
 const [consultas, totales, porTramite] = await Promise.all([
   db
-    .prepare(`SELECT id, numero, creada, nombre, contacto, tramite, urgencia, estado, resumen FROM consultas ${where} ORDER BY creada DESC LIMIT 200`)
+    .prepare(`SELECT id, numero, creada, nombre, contacto, tramite, urgencia, estado, resumen,
+              (SELECT count(*) FROM archivos a WHERE a.consulta_id = consultas.id AND a.borrado IS NULL) AS archivos
+            FROM consultas ${where} ORDER BY creada DESC LIMIT 200`)
     .bind(...args)
-    .all<{ id: string; numero: number | null; creada: string; nombre: string; contacto: string; tramite: string | null; urgencia: Urgencia; estado: Estado; resumen: string | null }>(),
+    .all<{ id: string; numero: number | null; creada: string; nombre: string; contacto: string; tramite: string | null; urgencia: Urgencia; estado: Estado; resumen: string | null; archivos: number }>(),
   db
     .prepare(
       `SELECT
@@ -67,6 +70,7 @@ const [consultas, totales, porTramite] = await Promise.all([
     .all<{ tramite: string; conversaciones: number; consultas: number }>(),
 ]);
 
+const ahora = new Date();
 const maximo = Math.max(1, ...porTramite.results.map((r) => r.conversaciones));
 const conversion = totales && totales.conversaciones ? Math.round((totales.consultas / totales.conversaciones) * 100) : 0;
 const colorEstado: Record<Estado, string> = {
@@ -165,6 +169,8 @@ const colorEstado: Record<Estado, string> = {
               <span class="flex-1 min-w-0">
                 <span class="text-sm text-accent-dark">{nombreTramite(c.tramite)}</span>
                 {c.urgencia === 'alta' && <span class="ml-2 text-xs uppercase tracking-wider text-red-700">{URGENCIAS.alta}</span>}
+                {estaDemorada(c.estado, c.creada, ahora) && <span class="ml-2 text-xs uppercase tracking-wider text-red-700">Demorada</span>}
+                {c.archivos > 0 && <span class="ml-2 text-xs uppercase tracking-wider text-neutral-400">{c.archivos === 1 ? '1 archivo' : `${c.archivos} archivos`}</span>}
                 <span class="block text-sm text-neutral-500 truncate">{c.resumen}</span>
               </span>
               <span class={`text-xs px-3 py-1 rounded-full self-start md:self-auto ${colorEstado[c.estado]}`}>{ESTADOS[c.estado]}</span>

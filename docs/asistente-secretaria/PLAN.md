@@ -69,7 +69,7 @@ trámite ni quién las hizo.
 - Email Sending para `escribaniatocagni.com`: **ya estaba** (registros de `cf-bounce`).
 - Login del panel: contraseña compartida (secrets `ADMIN_PASSWORD` y `SESION_SECRET`),
   en vez de Cloudflare Access. Decidido con Ignacio.
-- R2 `escribania-tocagni-docs`: falta, es de la fase 2.
+- R2 `escribania-tocagni-docs`: **falta crearlo** (`wrangler r2 bucket create escribania-tocagni-docs`) antes del deploy de la fase 2.
 
 ## Estado al 2026-12-04
 
@@ -92,9 +92,43 @@ borrador hasta que Inés la apruebe.
    Eventos clave) una vez que aparezca el primero, y registrar `tramite` como
    dimensión personalizada para poder cortar por trámite.
 
+## Fase 2 en código (2026-12-09, rama `archivos`)
+
+Recorrido completo: chat → formulario → constancia con **enlace personal** →
+la persona sube documentación y ve el estado → la escribanía descarga desde el panel.
+
+- **Enlace personal** `/consulta/<clave>/` (migración `0003`, `consultas.clave`):
+  32 caracteres al azar, porque el número es correlativo y se adivina. Lo recibe
+  en la constancia del chat, **por mail si dejó un mail** (sale de `avisos@` con
+  `replyTo` a `administracion@`) y en el pedido de documentación del panel. La
+  página no tiene Analytics (noindex), `no-store` y `Referrer-Policy: no-referrer`:
+  la clave no se filtra.
+- **Subida sin JS**: formulario multipart a `/api/consulta/<clave>/archivos`.
+  PDF/JPG/PNG validados **por los bytes**, no por la extensión; 10 MB c/u, 5
+  vigentes por consulta (los borrados no cuentan); o entran todos o ninguno.
+  Cada subida avisa por mail a `administracion@`. Consulta cerrada = no se sube.
+- **Panel**: sección Documentación en la ficha (abrir, borrar), botón **Pedir
+  documentación** (pasa a "Esperando documentación", genera la clave si la
+  consulta es vieja y arma el WhatsApp/mail con el enlace). En la lista, marca
+  **Demorada** (Nueva con más de 24 h de días hábiles) y cantidad de archivos.
+- **Tarea diaria** (cron `0 12 * * 1-5`, 9:00 de Buenos Aires; `src/worker.ts` +
+  `src/lib/tareaDiaria.ts`): borra los archivos vencidos y manda un resumen a
+  `administracion@` (sin atender, demoradas, quién mandó documentación). Si no hay
+  nada, no manda. Se prueba con `wrangler dev -c dist/server/wrangler.json
+  --test-scheduled` y `/cdn-cgi/handler/scheduled`.
+- **Plazo de guardado: 6 meses PROVISORIO** (`RETENCION_MESES` en `src/lib/archivos.ts`;
+  `/privacidad` lo toma de ahí). Lo define Inés.
+
+### Antes de publicar la fase 2
+
+1. Que Inés apruebe `/privacidad` y el plazo de guardado.
+2. `wrangler r2 bucket create escribania-tocagni-docs`.
+3. `wrangler d1 migrations apply escribania-tocagni --remote` (aplica la `0003`).
+4. Build + deploy.
+
 ### Después
 
-- Fase 2 (archivos) y fase 3 (alícuotas: esperando la planilla de la escribanía).
+- Fase 3 (alícuotas: esperando la planilla de la escribanía).
 - Ficha del trámite dentro del chat (qué traer, link a la página).
 - Recordatorio si una consulta sigue "Nueva" más de 24 h hábiles; resumen diario.
 - Marcar conversaciones donde el asistente no supo responder.

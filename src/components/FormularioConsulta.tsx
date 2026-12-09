@@ -16,6 +16,10 @@ interface Constancia {
   numero: string;
   creada: string;
   tramite: string | null;
+  /** Enlace personal para mandar documentación y ver el estado (/consulta/<clave>/). */
+  enlace: string | null;
+  /** Si la constancia también salió por mail (dejó un mail como contacto). */
+  porMail: boolean;
 }
 
 const etiqueta = 'text-[0.65rem] tracking-[0.3em] uppercase font-medium';
@@ -50,7 +54,13 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
       // Conversión en GA4: qué páginas y búsquedas traen consultas. gtag solo existe
       // en producción (Layout.astro), por eso el chequeo.
       window.gtag?.('event', 'consulta_registrada', { tramite: datos.tramite ?? 'otro' });
-      setConstancia({ numero: r.numero ?? '', creada: r.creada ?? new Date().toISOString(), tramite: r.tramite ?? null });
+      setConstancia({
+        numero: r.numero ?? '',
+        creada: r.creada ?? new Date().toISOString(),
+        tramite: r.tramite ?? null,
+        enlace: r.enlace ?? null,
+        porMail: r.porMail === true,
+      });
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : 'No pudimos enviarlo. Probá de nuevo o escribinos por WhatsApp.');
       setEnviando(false);
@@ -84,6 +94,22 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
           La escribanía se va a comunicar con vos por el medio que dejaste, de lunes a viernes de 10 a 18 hs.
           {constancia.numero && <> Si nos escribís, mencioná el número de consulta.</>}
         </p>
+        {constancia.enlace && (
+          <div className="mt-4 pt-4 border-t border-neutral-200">
+            <a
+              href={constancia.enlace}
+              target="_blank"
+              rel="noopener"
+              className="block w-full text-center rounded-full border border-primary/30 text-primary hover:bg-primary hover:text-white py-2.5 text-sm tracking-[0.2em] uppercase transition-colors"
+            >
+              Mandar documentación
+            </a>
+            <p className="mt-2 text-sm text-neutral-500 leading-relaxed">
+              Desde ese enlace también podés ver cómo va tu consulta.{' '}
+              {constancia.porMail ? 'Te lo mandamos por mail.' : 'Guardalo: es personal.'}
+            </p>
+          </div>
+        )}
       </div>
     );
   }

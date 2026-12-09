@@ -3,9 +3,9 @@
   // Cuenta "Neo Nach". El login de wrangler ve varias cuentas y sin esto el
   // deploy se frena pidiendo elegir una (no es un secreto).
   "account_id": "0b9fa37fb6f4e91c4c1bf33b77ae1d13",
-  // Entrypoint unificado del adapter de Cloudflare (Astro 6+). Maneja tanto
-  // `astro dev` como el deploy; NO apuntar a un archivo del build.
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  // Entrypoint propio: el `fetch` es el del adapter (@astrojs/cloudflare/handler)
+  // y se le suma el `scheduled` de la tarea diaria. NO apuntar a un archivo del build.
+  "main": "./src/worker.ts",
   "compatibility_date": "2026-07-29",
   // Los dos hostnames son custom domains del Worker: al deployar, Cloudflare
   // crea y gestiona los registros DNS solo. Sin la entrada de `www` esa
@@ -35,6 +35,13 @@
   // Aviso por mail de cada consulta nueva (src/lib/notificar.ts). El dominio ya
   // está dado de alta en Email Sending: registros de cf-bounce.escribaniatocagni.com.
   "send_email": [{ "name": "EMAIL" }],
+  // Documentación que adjuntan las personas (fase 2). Bucket privado: no tiene
+  // dominio público, se descarga solo desde el panel (/api/admin/archivos/<id>).
+  "r2_buckets": [{ "binding": "ARCHIVOS", "bucket_name": "escribania-tocagni-docs" }],
+  // Tarea diaria (src/worker.ts > scheduled): resumen de pendientes a
+  // administracion@ y borrado de archivos vencidos. 12:00 UTC = 9:00 en Buenos
+  // Aires, de lunes a viernes.
+  "triggers": { "crons": ["0 12 * * 1-5"] },
   // Tope por IP al chat público (/api/chat), que es abierto y paga por uso:
   // 15 mensajes por minuto. Cloudflare cuenta por ubicación, así que es un freno
   // contra abuso, no una cuenta exacta.

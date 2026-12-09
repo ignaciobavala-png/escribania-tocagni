@@ -551,8 +551,10 @@ Referencia: skills `ai-sdk-chatbot-grounded` y `asistente-workers-ai-directivas`
 ## Asistente secretaria y panel `/admin` (desde el 2026-12-04)
 
 Plan y decisiones: `docs/asistente-secretaria/PLAN.md`. Fase 1 (seguimiento de
-consultas) hecha; fase 2 (archivos en R2) y fase 3 (alicuotas y estimacion)
-pendientes. Las alicuotas las carga la escribania (plantilla
+consultas) publicada; **fase 2 (archivos en R2, enlace personal, tarea diaria) en
+codigo el 2026-12-09, rama `archivos`, sin publicar** (falta que Ines apruebe
+`/privacidad` y el plazo de guardado; pasos de deploy en el PLAN). Fase 3
+(alicuotas y estimacion) pendiente. Las alicuotas las carga la escribania (plantilla
 `docs/asistente-secretaria/alicuotas-plantilla.csv`): **no inventarlas**.
 
 - **D1 `escribania-tocagni`** (binding `DB`, migraciones en `migrations/`):
@@ -586,6 +588,14 @@ pendientes. Las alicuotas las carga la escribania (plantilla
   Email Sending (binding `EMAIL`). El dominio ya estaba dado de alta: registros
   de `cf-bounce.escribaniatocagni.com`. Si el mail falla, la consulta igual se
   guarda y queda una fila `aviso_fallido` en `auditoria`.
+- **Enlace personal** `/consulta/<clave>/`: la persona sube documentacion y ve el
+  estado. La clave es la unica credencial (el numero es correlativo): esa pagina
+  no lleva Analytics, va `no-store` y `no-referrer`. Archivos validados por los
+  bytes, en R2 privado (binding `ARCHIVOS`), descarga solo desde el panel.
+- **`main` es `src/worker.ts`**, no el entrypoint del adapter: reusa su `fetch`
+  (`@astrojs/cloudflare/handler`) y suma `scheduled` (cron de lunes a viernes 9 hs:
+  borra archivos vencidos y manda el resumen de pendientes).
+- El plazo de guardado (`RETENCION_MESES`, 6) es **provisorio**: lo define Ines.
 - Para matar el dev server no usar `pkill -f` con un patron amplio: mata la propia
   shell del agente. Buscar el pid por puerto (`ss -ltnp | grep :4329`).
 

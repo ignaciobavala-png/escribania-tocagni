@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { URGENCIAS, auditar, esTramite, esUrgencia, nombreTramite, numeroConsulta } from '../../lib/consultas';
-import { avisarALaEscribania } from '../../lib/notificar';
+import { avisarALaEscribania, escribirALaPersona } from '../../lib/notificar';
+import { enlaceConsulta, nuevaClave } from '../../lib/archivos';
 
 // Endpoint PÚBLICO: lo llama el formulario que el asistente muestra en el chat.
 // El nombre y el contacto viajan acá y NUNCA pasan por el modelo. Como
@@ -60,13 +61,15 @@ export const POST: APIRoute = async ({ request, url }) => {
   }
 
   const id = crypto.randomUUID();
+  // Clave del enlace para volver (mandar documentos, ver el estado): no se adivina como el número.
+  const clave = nuevaClave();
   // El número sale en la misma sentencia (D1 serializa las escrituras, así que no se repite).
   const [insercion] = await env.DB.batch<{ numero: number; creada: string }>([
     env.DB.prepare(
-      `INSERT INTO consultas (id, numero, nombre, contacto, tramite, urgencia, resumen, conversacion_id)
-       VALUES (?, (SELECT coalesce(max(numero), 0) + 1 FROM consultas), ?, ?, ?, ?, ?, ?)
+      `INSERT INTO consultas (id, numero, clave, nombre, contacto, tramite, urgencia, resumen, conversacion_id)
+       VALUES (?, (SELECT coalesce(max(numero), 0) + 1 FROM consultas), ?, ?, ?, ?, ?, ?, ?)
        RETURNING numero, creada`,
-    ).bind(id, nombre, contacto, tramite, urgencia, resumen, conversacionId),
+    ).bind(id, clave, nombre, contacto, tramite, urgencia, resumen, conversacionId),
     // Si la conversación todavía no se registró (carrera con el chat), el UPDATE no hace nada:
     // el panel igual la encuentra por consultas.conversacion_id.
     env.DB.prepare('UPDATE conversaciones SET consulta_id = ? WHERE id = ?').bind(id, conversacionId),
@@ -99,5 +102,34 @@ export const POST: APIRoute = async ({ request, url }) => {
       await auditar(env.DB, 'sistema', 'aviso_fallido', id, { error: String(e) });
     }
   }
-  return Response.json({ ok: true, numero: numeroConsulta(numero), creada, tramite: tramite ? nombreTramite(tramite) : null });
+  const enlace = enlaceConsulta(clave, url.origin);
+
+  // Si dejó un mail, le llega su constancia con el enlace: es la forma de no perderlo.
+  if (env.EMAIL && esMail) {
+    try {
+      await escribirALaPersona(
+        env.EMAIL,
+        contacto,
+        `Consulta Nº ${numeroConsulta(numero)} · Escribanía Tocagni`,
+        [
+          `Hola ${nombre.split(/\s+/)[0]},`,
+          '',
+          `Registramos tu consulta Nº ${numeroConsulta(numero)}${tramite && tramite !== 'otro' ? ` (${nombreTramite(tramite)})` : ''}.`,
+          'La escribanía se va a comunicar con vos de lunes a viernes de 10 a 18 hs.',
+          '',
+          'Desde este enlace podés mandarnos documentación y ver en qué estado está tu consulta:',
+          enlace,
+          '',
+          'Guardalo: es personal y no hace falta contraseña.',
+          '',
+          'Escribanía Tocagni',
+          'Av. del Libertador 6328, piso 5º of. 501 - C.A.B.A.',
+        ].join('\n'),
+      );
+    } catch (e) {
+      console.error('[consulta] no se pudo mandar la constancia:', e);
+      await auditar(env.DB, 'sistema', 'constancia_fallida', id, { error: String(e) });
+    }
+  }
+  return Response.json({ ok: true, numero: numeroConsulta(numero), creada, tramite: tramite ? nombreTramite(tramite) : null, enlace, porMail: esMail });
 };

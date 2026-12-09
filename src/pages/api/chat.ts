@@ -60,7 +60,9 @@ const PROMPT_REGISTRO = `
   solo la escribanía.
 - No pidas nombre, teléfono ni mail en el chat: para eso está el formulario.
 - No la uses para preguntas generales, ni más de una vez por conversación.
-- Si la persona prefiere WhatsApp, pasale el link igual.`;
+- Si la persona prefiere WhatsApp, pasale el link igual.
+- Si quiere mandar documentos: no se adjuntan en el chat. Al registrar la
+  consulta recibe un enlace personal para subirlos (PDF, JPG o PNG).`;
 
 // Clasifica la conversación en un trámite. Corre en segundo plano, después de
 // responder, y solo cuando hace falta (ver `registrar`).

@@ -11,3 +11,9 @@ const unaLinea = (s: string) => s.replace(/[\r\n]+/g, ' ').slice(0, 200);
 export async function avisarALaEscribania(mail: SendEmail, asunto: string, texto: string) {
   await mail.send({ to: emailEscribania, from: REMITENTE, subject: unaLinea(asunto), text: texto });
 }
+
+/** Mail a quien hizo la consulta (constancia con su enlace). Responde a la casilla
+ *  de la escribanía, no a avisos@, para que una respuesta no se pierda. */
+export async function escribirALaPersona(mail: SendEmail, para: string, asunto: string, texto: string) {
+  await mail.send({ to: para, from: REMITENTE, replyTo: emailEscribania, subject: unaLinea(asunto), text: texto });
+}
