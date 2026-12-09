@@ -551,9 +551,9 @@ Referencia: skills `ai-sdk-chatbot-grounded` y `asistente-workers-ai-directivas`
 ## Asistente secretaria y panel `/admin` (desde el 2026-12-04)
 
 Plan y decisiones: `docs/asistente-secretaria/PLAN.md`. Fase 1 (seguimiento de
-consultas) publicada; **fase 2 (archivos en R2, enlace personal, tarea diaria) en
-codigo el 2026-12-09, rama `archivos`, sin publicar** (privacidad aprobada y
-bucket R2 creado; faltan migracion remota y deploy, ver el PLAN). Fase 3
+consultas) publicada; **fase 2 (archivos en R2, enlace personal, tarea diaria)
+publicada el 2026-12-09** (migracion `0003` aplicada en remoto, bucket R2 creado,
+cron activo). Fase 3
 (alicuotas y estimacion) pendiente. Las alicuotas las carga la escribania (plantilla
 `docs/asistente-secretaria/alicuotas-plantilla.csv`): **no inventarlas**.
 

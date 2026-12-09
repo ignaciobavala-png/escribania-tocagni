@@ -92,7 +92,7 @@ UI "Mesa de entradas" con constancia numerada). `/privacidad/` aprobada el
    Eventos clave) una vez que aparezca el primero, y registrar `tramite` como
    dimensión personalizada para poder cortar por trámite.
 
-## Fase 2 en código (2026-12-09, rama `archivos`)
+## Fase 2 publicada (2026-12-09)
 
 Recorrido completo: chat → formulario → constancia con **enlace personal** →
 la persona sube documentación y ve el estado → la escribanía descarga desde el panel.
@@ -123,8 +123,8 @@ la persona sube documentación y ve el estado → la escribanía descarga desde 
 
 1. ~~Aprobar `/privacidad` y el plazo de guardado~~: hecho el 2026-12-09.
 2. ~~`wrangler r2 bucket create escribania-tocagni-docs`~~: hecho el 2026-12-09.
-3. `wrangler d1 migrations apply escribania-tocagni --remote` (aplica la `0003`).
-4. Build + deploy.
+3. ~~Migración `0003` en remoto~~: hecho el 2026-12-09.
+4. ~~Build + deploy~~: **publicada el 2026-12-09** (versión `3edd3b68`).
 
 ### Después
 
