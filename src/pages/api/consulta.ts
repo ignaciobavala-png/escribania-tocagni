@@ -3,6 +3,7 @@ import { env } from 'cloudflare:workers';
 import { URGENCIAS, auditar, esTramite, esUrgencia, nombreTramite, numeroConsulta } from '../../lib/consultas';
 import { avisarALaEscribania, escribirALaPersona } from '../../lib/notificar';
 import { enlaceConsulta, nuevaClave } from '../../lib/archivos';
+import { cuestionarioDe } from '../../data/cuestionarios';
 
 // Endpoint PÚBLICO: lo llama el formulario que el asistente muestra en el chat.
 // El nombre y el contacto viajan acá y NUNCA pasan por el modelo. Como
@@ -117,7 +118,9 @@ export const POST: APIRoute = async ({ request, url }) => {
           `Registramos tu consulta Nº ${numeroConsulta(numero)}${tramite && tramite !== 'otro' ? ` (${nombreTramite(tramite)})` : ''}.`,
           'La escribanía se va a comunicar con vos de lunes a viernes de 10 a 18 hs.',
           '',
-          'Desde este enlace podés mandarnos documentación y ver en qué estado está tu consulta:',
+          cuestionarioDe(tramite)
+            ? 'Desde este enlace podés responder unas preguntas cortas sobre tu trámite, mandarnos documentación y ver en qué estado está tu consulta:'
+            : 'Desde este enlace podés mandarnos documentación y ver en qué estado está tu consulta:',
           enlace,
           '',
           'Guardalo: es personal y no hace falta contraseña.',

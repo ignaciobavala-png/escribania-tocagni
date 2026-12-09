@@ -3,6 +3,10 @@
 // para mandar documentación y ver en qué estado está. Lo recibe en la constancia
 // del chat, por mail si dejó uno, o desde el panel cuando la escribanía le pide
 // documentos. Sin JavaScript: el formulario es multipart común y vuelve con ?ok/?error.
+//
+// Si el trámite tiene cuestionario (data/cuestionarios.ts), va ANTES de la
+// documentación: es el paso intermedio que pidió la escribanía. Hasta que se
+// responda no se ofrece subir archivos, salvo que la escribanía ya los haya pedido.
 import Layout from '../../../layouts/Layout.astro';
 import Header from '../../../components/Header.astro';
 import Contacto from '../../../components/Contacto.astro';
@@ -10,6 +14,8 @@ import { env } from 'cloudflare:workers';
 import { fechaCorta, nombreTramite, numeroConsulta, type Estado } from '../../../lib/consultas';
 import { MAX_BYTES, MAX_POR_CONSULTA, TIPOS, esClave, tamanoLegible } from '../../../lib/archivos';
 import { phoneWhatsapp } from '../../../data/contacto';
+import { cuestionarioDe, opcionesDe } from '../../../data/cuestionarios';
+import { leerRespuestas, MAX_TEXTO } from '../../../lib/cuestionario';
 
 export const prerender = false;
 
@@ -25,9 +31,9 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
 const { clave } = Astro.params;
 const c = esClave(clave)
-  ? await env.DB.prepare('SELECT id, numero, creada, nombre, tramite, estado FROM consultas WHERE clave = ?')
+  ? await env.DB.prepare('SELECT id, numero, creada, nombre, tramite, estado, cuestionario FROM consultas WHERE clave = ?')
       .bind(clave)
-      .first<{ id: string; numero: number | null; creada: string; nombre: string; tramite: string | null; estado: Estado }>()
+      .first<{ id: string; numero: number | null; creada: string; nombre: string; tramite: string | null; estado: Estado; cuestionario: string | null }>()
   : null;
 if (!c) Astro.response.status = 404;
 
@@ -41,6 +47,25 @@ const archivos = c
 // Los borrados (por la escribanía o por vencidos) no cuentan para el tope.
 const quedan = MAX_POR_CONSULTA - archivos.filter((a) => !a.borrado).length;
 const cerrada = c?.estado === 'cerrada';
+
+// Cuestionario del trámite: respondido o no, y si todavía frena la subida de archivos.
+const cuestionario = c ? cuestionarioDe(c.tramite) : null;
+const respuestas = leerRespuestas(c?.cuestionario ?? null);
+const valor = Object.fromEntries(respuestas.map((x) => [x.id, x.respuesta]));
+const respondido = respuestas.length > 0;
+const faltaCuestionario = !!cuestionario && !respondido && c?.estado !== 'esperando_documentacion' && !cerrada;
+// Preguntas que dependen de otra: se muestran con :has(), sin JavaScript.
+const cssDependencias = cuestionario
+  ? cuestionario.preguntas
+      .filter((p) => p.si)
+      .flatMap((p) =>
+        p.si!.es.map(
+          (v) =>
+            `.cuestionario:has(input[name=${JSON.stringify(`r_${p.si!.pregunta}`)}][value=${JSON.stringify(v)}]:checked) [data-si=${JSON.stringify(p.id)}] { display: block; }`,
+        ),
+      )
+      .join('\n')
+  : '';
 
 // Estado contado a la persona, no como lo ve la escribanía.
 const ESTADO_PERSONA: Record<Estado, [string, string]> = {
@@ -62,6 +87,14 @@ const ERRORES: Record<string, string> = {
   limite: 'Subiste varios archivos seguidos. Probá de nuevo en un minuto.',
   falla: 'No pudimos guardar los archivos. Probá de nuevo o mandalos por WhatsApp.',
 };
+const ERRORES_CUESTIONARIO: Record<string, string> = {
+  incompleto: 'Faltan respuestas obligatorias. Revisá las preguntas marcadas.',
+  limite: 'Mandaste varias veces seguidas. Probá de nuevo en un minuto.',
+  cerrada: 'La consulta está cerrada.',
+  falla: 'No pudimos guardar las respuestas. Probá de nuevo o escribinos por WhatsApp.',
+};
+const errorCuestionario = ERRORES_CUESTIONARIO[q.get('cerror') ?? ''];
+const cuestionarioOk = q.get('cuestionario') === 'ok';
 const error = ERRORES[q.get('error') ?? ''];
 const etiqueta = 'text-xs tracking-[0.3em] uppercase text-neutral-400';
 const wa = c ? `https://wa.me/${phoneWhatsapp}?text=${encodeURIComponent(`Hola, les escribo por mi consulta Nº ${numeroConsulta(c.numero)}.`)}` : `https://wa.me/${phoneWhatsapp}`;
@@ -97,6 +130,75 @@ const wa = c ? `https://wa.me/${phoneWhatsapp}?text=${encodeURIComponent(`Hola, 
                 <p class="mt-2">{ESTADO_PERSONA[c.estado][1]}</p>
               </div>
 
+              {cuestionario && (
+                <div id="cuestionario" class="scroll-mt-28">
+                  <div class="w-16 h-px bg-accent mb-6" />
+                  <h2 class="font-serif text-3xl text-primary tracking-tight">Sobre tu trámite</h2>
+                  {cuestionarioOk && (
+                    <p role="status" class="mt-4 text-base text-whatsapp">Recibimos tus respuestas. La escribanía ya tiene aviso.</p>
+                  )}
+                  {errorCuestionario && <p role="alert" class="mt-4 text-base text-red-700">{errorCuestionario}</p>}
+                  {respondido && (
+                    <dl class="mt-5 divide-y divide-neutral-200 border-y border-neutral-200 text-base">
+                      {respuestas.map((x) => (
+                        <div class="py-3">
+                          <dt class="text-neutral-500">{x.pregunta}</dt>
+                          <dd class="text-neutral-800 mt-0.5 whitespace-pre-line break-words">{x.respuesta}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {!cerrada && (
+                    <details class="group mt-6" open={!respondido || !!errorCuestionario}>
+                      <summary class={respondido ? 'cursor-pointer text-base underline underline-offset-4 hover:text-primary list-none' : 'hidden'}>
+                        Corregir respuestas
+                      </summary>
+                      {!respondido && <p class="mt-3">{cuestionario.intro}</p>}
+                      <style is:inline set:html={`.cuestionario [data-si] { display: none; }\n${cssDependencias}`} />
+                      <form method="post" action={`/api/consulta/${clave}/cuestionario`} class="cuestionario mt-6 space-y-7">
+                        {cuestionario.preguntas.map((p) => (
+                          <fieldset data-si={p.si ? p.id : undefined}>
+                            <legend class="text-neutral-800">
+                              {p.texto}
+                              {!p.obligatoria && <span class="text-neutral-400"> (opcional)</span>}
+                            </legend>
+                            {p.ayuda && <p class="text-base text-neutral-500">{p.ayuda}</p>}
+                            {p.tipo === 'texto' ? (
+                              <textarea
+                                name={`r_${p.id}`}
+                                rows="2"
+                                maxlength={MAX_TEXTO}
+                                required={p.obligatoria && !p.si}
+                                class="mt-3 w-full border border-neutral-300 bg-white px-3.5 py-2.5 text-base text-neutral-700 focus:outline-none focus:border-accent"
+                              >{valor[p.id] ?? ''}</textarea>
+                            ) : (
+                              <div class="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+                                {opcionesDe(p).map((o) => (
+                                  <label class="flex items-center gap-2.5 text-base cursor-pointer">
+                                    <input
+                                      type="radio"
+                                      name={`r_${p.id}`}
+                                      value={o}
+                                      checked={valor[p.id] === o}
+                                      required={p.obligatoria && !p.si}
+                                      class="accent-primary"
+                                    />
+                                    {o}
+                                  </label>
+                                ))}
+                              </div>
+                            )}
+                          </fieldset>
+                        ))}
+                        <button class="bg-primary hover:bg-primary-light text-white px-8 py-3 text-sm tracking-[0.2em] uppercase transition-colors">
+                          {respondido ? 'Guardar cambios' : 'Enviar respuestas'}
+                        </button>
+                      </form>
+                    </details>
+                  )}
+                </div>
+              )}
+
               <div>
                 <div class="w-16 h-px bg-accent mb-6" />
                 <h2 class="font-serif text-3xl text-primary tracking-tight">Documentación</h2>
@@ -122,7 +224,11 @@ const wa = c ? `https://wa.me/${phoneWhatsapp}?text=${encodeURIComponent(`Hola, 
                 )}
                 {error && <p role="alert" class="mt-5 text-base text-red-700">{error}</p>}
 
-                {cerrada ? null : quedan <= 0 ? (
+                {cerrada ? null : faltaCuestionario ? (
+                  <p class="mt-6 text-base">
+                    Primero respondé las preguntas de arriba. Después vas a poder mandar la documentación desde acá.
+                  </p>
+                ) : quedan <= 0 ? (
                   <p class="mt-6 text-base">
                     Ya mandaste {MAX_POR_CONSULTA} archivos, el máximo por consulta. Si hace falta algo más, la escribanía te lo va a pedir.
                   </p>

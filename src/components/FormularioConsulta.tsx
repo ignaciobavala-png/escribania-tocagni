@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { cuestionarioDe } from '../data/cuestionarios';
+import CuestionarioConsulta, { cuestionarioRespondido } from './CuestionarioConsulta';
 
 export interface DatosConsulta {
   tramite?: string;
@@ -50,6 +52,11 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
   const [constancia, setConstancia] = useState<Constancia | null>(() => leerConstancia(conversacionId));
+  // Paso intermedio (data/cuestionarios.ts): si el trámite tiene cuestionario, se
+  // responde acá antes de ofrecer mandar documentación. La clave sale del enlace.
+  const cuestionario = cuestionarioDe(datos.tramite);
+  const clave = constancia?.enlace?.match(/\/consulta\/([^/]+)\//)?.[1] ?? null;
+  const [respondido, setRespondido] = useState(() => (clave ? cuestionarioRespondido(clave) : false));
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -111,8 +118,22 @@ export default function FormularioConsulta({ datos, conversacionId }: { datos: D
           La escribanía se va a comunicar con vos por el medio que dejaste, de lunes a viernes de 10 a 18 hs.
           {constancia.numero && <> Si nos escribís, mencioná el número de consulta.</>}
         </p>
-        {constancia.enlace && (
+        {constancia.enlace && cuestionario && clave && !respondido ? (
+          <>
+            <CuestionarioConsulta cuestionario={cuestionario} clave={clave} onListo={() => setRespondido(true)} />
+            <p className="mt-3 text-sm text-neutral-500 leading-relaxed">
+              ¿Preferís hacerlo después? Lo tenés en tu{' '}
+              <a href={constancia.enlace} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-primary">
+                enlace personal
+              </a>
+              {constancia.porMail ? ', que también te mandamos por mail.' : '.'}
+            </p>
+          </>
+        ) : constancia.enlace && (
           <div className="mt-4 pt-4 border-t border-neutral-200">
+            {cuestionario && respondido && (
+              <p role="status" className="mb-3 text-base text-neutral-600">Gracias, recibimos tus respuestas.</p>
+            )}
             <a
               href={constancia.enlace}
               target="_blank"

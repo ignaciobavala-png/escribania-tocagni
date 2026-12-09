@@ -613,6 +613,19 @@ cron activo). Fase 3
 - **`main` es `src/worker.ts`**, no el entrypoint del adapter: reusa su `fetch`
   (`@astrojs/cloudflare/handler`) y suma `scheduled` (cron de lunes a viernes 9 hs:
   borra archivos vencidos y manda el resumen de pendientes).
+- **Cuestionario por tramite** (2026-12-09, pedido de Ines: un paso intermedio
+  entre registrar la consulta y mandar archivos). Preguntas en
+  `src/data/cuestionarios.ts` (si/no, opciones o texto, obligatorias,
+  dependientes de otra con `si`), validacion en `src/lib/cuestionario.ts`. Se
+  responde en la tarjeta del chat despues de la constancia o en
+  `/consulta/<clave>/` (sin JS: las dependientes se muestran con `:has()`);
+  ahi **no se ofrece subir archivos hasta responder**, salvo que la consulta
+  este en "esperando documentacion". Respuestas en `consultas.cuestionario`
+  (migracion `0004`, JSON con el texto de cada pregunta), visibles en el panel
+  y avisadas por mail. **Nunca pasan por el modelo.** `borrador: true` = se ve
+  en dev, no en produccion: sacarlo cuando el texto sea el de Ines.
+  **Antes del deploy aplicar `0004` en remoto**: la pagina del enlace lee la
+  columna nueva y sin ella falla.
 - Plazo de guardado de archivos: **6 meses** (`RETENCION_MESES`), aprobado el
   2026-12-09 con `/privacidad`, que lo toma de esa constante.
 - Para matar el dev server no usar `pkill -f` con un patron amplio: mata la propia

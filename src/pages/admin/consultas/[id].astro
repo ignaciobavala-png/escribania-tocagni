@@ -3,13 +3,15 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 import { env } from 'cloudflare:workers';
 import { numeroConsulta, ESTADOS, URGENCIAS, fechaCorta, nombreTramite, type Estado, type LineaTranscript, type Urgencia } from '../../../lib/consultas';
 import { MAX_POR_CONSULTA, RETENCION_MESES, enlaceConsulta, tamanoLegible } from '../../../lib/archivos';
+import { leerRespuestas } from '../../../lib/cuestionario';
+import { cuestionarioDe } from '../../../data/cuestionarios';
 
 export const prerender = false;
 
 const { id } = Astro.params;
 const c = await env.DB.prepare('SELECT * FROM consultas WHERE id = ?')
   .bind(id)
-  .first<{ id: string; numero: number | null; creada: string; nombre: string; contacto: string; tramite: string | null; urgencia: Urgencia; estado: Estado; resumen: string | null; nota: string | null; conversacion_id: string | null; clave: string | null }>();
+  .first<{ id: string; numero: number | null; creada: string; nombre: string; contacto: string; tramite: string | null; urgencia: Urgencia; estado: Estado; resumen: string | null; nota: string | null; conversacion_id: string | null; clave: string | null; cuestionario: string | null; cuestionario_respondido: string | null }>();
 if (!c) return Astro.redirect('/admin/');
 
 const archivos = (
@@ -119,6 +121,26 @@ const vigentes = archivos.filter((a) => !a.borrado).length;
         )}
         <p class="mt-3 text-sm text-neutral-400">Los archivos se borran solos a los {RETENCION_MESES} meses de subidos.</p>
       </section>
+
+      {(c.cuestionario || cuestionarioDe(c.tramite)) && (
+        <div class="mt-8 bg-white border border-neutral-200 p-5 rounded-2xl shadow-[0_8px_30px_-18px_rgb(26_41_64/0.35)]">
+          <p class="text-xs tracking-[0.25em] uppercase text-neutral-400 mb-2">
+            Cuestionario{c.cuestionario_respondido && ` · respondido el ${fechaCorta(c.cuestionario_respondido)} hs`}
+          </p>
+          {c.cuestionario ? (
+            <dl class="divide-y divide-neutral-200">
+              {leerRespuestas(c.cuestionario).map((x) => (
+                <div class="py-2.5">
+                  <dt class="text-neutral-500">{x.pregunta}</dt>
+                  <dd class="text-lg text-neutral-800 whitespace-pre-line break-words">{x.respuesta}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p class="text-neutral-500">Todavía no lo respondió. Lo tiene en su enlace personal.</p>
+          )}
+        </div>
+      )}
 
       {c.resumen && (
         <div class="mt-8 bg-white border border-neutral-200 p-5 rounded-2xl shadow-[0_8px_30px_-18px_rgb(26_41_64/0.35)]">
