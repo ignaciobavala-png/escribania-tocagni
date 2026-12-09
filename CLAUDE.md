@@ -552,8 +552,8 @@ Referencia: skills `ai-sdk-chatbot-grounded` y `asistente-workers-ai-directivas`
 
 Plan y decisiones: `docs/asistente-secretaria/PLAN.md`. Fase 1 (seguimiento de
 consultas) publicada; **fase 2 (archivos en R2, enlace personal, tarea diaria) en
-codigo el 2026-12-09, rama `archivos`, sin publicar** (falta que Ines apruebe
-`/privacidad` y el plazo de guardado; pasos de deploy en el PLAN). Fase 3
+codigo el 2026-12-09, rama `archivos`, sin publicar** (privacidad aprobada y
+bucket R2 creado; faltan migracion remota y deploy, ver el PLAN). Fase 3
 (alicuotas y estimacion) pendiente. Las alicuotas las carga la escribania (plantilla
 `docs/asistente-secretaria/alicuotas-plantilla.csv`): **no inventarlas**.
 
@@ -568,7 +568,7 @@ codigo el 2026-12-09, rama `archivos`, sin publicar** (falta que Ines apruebe
 - **Tool `ofrecer_registro`**: cuando hay interes real el modelo la llama y el
   widget dibuja `FormularioConsulta.tsx`. Nombre y contacto van directo a
   `/api/consulta`, **nunca pasan por el modelo**. Pide consentimiento (casilla) y
-  enlaza `/privacidad`, que es un **borrador pendiente de que Ines lo apruebe**.
+  enlaza `/privacidad` (aprobada el 2026-12-09).
 - **Login del panel: contrasena compartida**, no Cloudflare Access (decidido con
   Ignacio). Secrets `ADMIN_PASSWORD` y `SESION_SECRET` (`wrangler secret put`;
   en local van en `.dev.vars`). Cookie HMAC de 30 dias. Freno: 5 fallos por IP
@@ -595,7 +595,8 @@ codigo el 2026-12-09, rama `archivos`, sin publicar** (falta que Ines apruebe
 - **`main` es `src/worker.ts`**, no el entrypoint del adapter: reusa su `fetch`
   (`@astrojs/cloudflare/handler`) y suma `scheduled` (cron de lunes a viernes 9 hs:
   borra archivos vencidos y manda el resumen de pendientes).
-- El plazo de guardado (`RETENCION_MESES`, 6) es **provisorio**: lo define Ines.
+- Plazo de guardado de archivos: **6 meses** (`RETENCION_MESES`), aprobado el
+  2026-12-09 con `/privacidad`, que lo toma de esa constante.
 - Para matar el dev server no usar `pkill -f` con un patron amplio: mata la propia
   shell del agente. Buscar el pid por puerto (`ss -ltnp | grep :4329`).
 

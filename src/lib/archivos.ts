@@ -6,7 +6,7 @@ export const MAX_BYTES = 10 * 1024 * 1024;
 export const MAX_POR_CONSULTA = 5;
 
 /** Meses que se guardan los archivos antes del borrado automático.
- *  PROVISORIO: el plazo lo define Inés. Al cambiarlo, actualizar /privacidad. */
+ *  Aprobado el 2026-12-09 junto con /privacidad, que lo muestra desde acá. */
 export const RETENCION_MESES = 6;
 
 export const TIPOS = {

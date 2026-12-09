@@ -69,13 +69,13 @@ trámite ni quién las hizo.
 - Email Sending para `escribaniatocagni.com`: **ya estaba** (registros de `cf-bounce`).
 - Login del panel: contraseña compartida (secrets `ADMIN_PASSWORD` y `SESION_SECRET`),
   en vez de Cloudflare Access. Decidido con Ignacio.
-- R2 `escribania-tocagni-docs`: **falta crearlo** (`wrangler r2 bucket create escribania-tocagni-docs`) antes del deploy de la fase 2.
+- R2 `escribania-tocagni-docs`: **creado** el 2026-12-09.
 
 ## Estado al 2026-12-04
 
 **Fase 1 publicada** (seguimiento de consultas, panel `/admin`, aviso por mail,
-UI "Mesa de entradas" con constancia numerada). `/privacidad/` sigue siendo
-borrador hasta que Inés la apruebe.
+UI "Mesa de entradas" con constancia numerada). `/privacidad/` aprobada el
+2026-12-09.
 
 ### Para el fin de semana (decidido con Ignacio) — hecho el 2026-12-04, rama `consultas`
 
@@ -116,13 +116,13 @@ la persona sube documentación y ve el estado → la escribanía descarga desde 
   `administracion@` (sin atender, demoradas, quién mandó documentación). Si no hay
   nada, no manda. Se prueba con `wrangler dev -c dist/server/wrangler.json
   --test-scheduled` y `/cdn-cgi/handler/scheduled`.
-- **Plazo de guardado: 6 meses PROVISORIO** (`RETENCION_MESES` en `src/lib/archivos.ts`;
-  `/privacidad` lo toma de ahí). Lo define Inés.
+- **Plazo de guardado: 6 meses**, aprobado el 2026-12-09 con `/privacidad`
+  (`RETENCION_MESES` en `src/lib/archivos.ts`; `/privacidad` lo toma de ahí).
 
 ### Antes de publicar la fase 2
 
-1. Que Inés apruebe `/privacidad` y el plazo de guardado.
-2. `wrangler r2 bucket create escribania-tocagni-docs`.
+1. ~~Aprobar `/privacidad` y el plazo de guardado~~: hecho el 2026-12-09.
+2. ~~`wrangler r2 bucket create escribania-tocagni-docs`~~: hecho el 2026-12-09.
 3. `wrangler d1 migrations apply escribania-tocagni --remote` (aplica la `0003`).
 4. Build + deploy.
 
@@ -130,7 +130,6 @@ la persona sube documentación y ve el estado → la escribanía descarga desde 
 
 - Fase 3 (alícuotas: esperando la planilla de la escribanía).
 - Ficha del trámite dentro del chat (qué traer, link a la página).
-- Recordatorio si una consulta sigue "Nueva" más de 24 h hábiles; resumen diario.
 - Marcar conversaciones donde el asistente no supo responder.
-- Borrado automático pasado un plazo (lo define Inés) y exportar a Excel.
+- Exportar a Excel.
 - Turnos con Google Calendar; un usuario por persona en el panel.
