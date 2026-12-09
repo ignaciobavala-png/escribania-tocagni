@@ -75,10 +75,10 @@ export const tramites: Tramite[] = [
     servicio: '01',
     tema: 'Firmas y documentos',
     nombre: 'Certificación de firmas',
-    h1: 'Certificación de firmas en Belgrano y Núñez',
-    metaTitle: 'Certificación de firmas en Belgrano — Escribanía Tocagni',
+    h1: 'Certificación de firmas',
+    metaTitle: 'Certificación de firmas ante escribano — Escribanía Tocagni',
     metaDescription:
-      'Certificamos firmas en Av. del Libertador 6328, entre Belgrano y Núñez. Qué hay que llevar, cuánto tarda y cuánto cuesta. Turnos por WhatsApp.',
+      'Certificamos firmas en Av. del Libertador 6328, CABA. Qué hay que llevar, cuánto tarda y cuánto cuesta. Turnos por WhatsApp.',
     resumen:
       'Certificamos firmas en nuestra escribanía de Av. del Libertador 6328, entre Belgrano y Núñez. La escribana da fe de que la firma pertenece a quien firma, por eso tiene que hacerse en su presencia y con DNI vigente. Trabajamos con turno previo.',
     secciones: [
@@ -133,7 +133,7 @@ export const tramites: Tramite[] = [
     tema: 'Inmuebles',
     nombre: 'Escritura de compraventa',
     h1: 'Escritura de compraventa de inmuebles',
-    metaTitle: 'Escribano para comprar un departamento en Belgrano — Escribanía Tocagni',
+    metaTitle: 'Escribano para comprar un departamento — Escribanía Tocagni',
     metaDescription:
       'Escrituras de compraventa en CABA y en todo el país. Quién elige al escribano, qué pasa con el crédito hipotecario y cuánto cuesta escriturar.',
     resumen:
@@ -224,7 +224,7 @@ export const tramites: Tramite[] = [
     tema: 'Familia y autorizaciones',
     nombre: 'Autorización de viaje para menores',
     h1: 'Autorización de viaje para menores de edad',
-    metaTitle: 'Autorización de viaje para menores en Belgrano — Escribanía Tocagni',
+    metaTitle: 'Autorización de viaje para menores — Escribanía Tocagni',
     metaDescription:
       'Autorizaciones para que menores de 18 años viajen al exterior solos, con uno de sus padres o con terceros. Qué llevar, plazos e inscripción en Migraciones.',
     resumen:
@@ -285,7 +285,7 @@ export const tramites: Tramite[] = [
     h1: 'Donación de un inmueble en vida',
     metaTitle: 'Donar una propiedad en vida: donación de inmueble — Escribanía Tocagni',
     metaDescription:
-      'Donación de inmuebles por escritura pública: a hijos, con reserva de usufructo y diferencias con la herencia. Escribanía en Belgrano, CABA.',
+      'Donación de inmuebles por escritura pública: a hijos, con reserva de usufructo y diferencias con la herencia. Consultas de todo el país.',
     resumen:
       'La donación de un inmueble se hace por escritura pública ante escribano. Es una forma de organizar el patrimonio en vida, por ejemplo a favor de los hijos, y puede hacerse con reserva de usufructo para seguir viviendo en la propiedad o cobrando su alquiler. Antes de donar te explicamos cómo impacta en una herencia y en una venta futura.',
     secciones: [
@@ -346,7 +346,7 @@ export const tramites: Tramite[] = [
     tema: 'Familia y autorizaciones',
     nombre: 'Poderes',
     h1: 'Poderes ante escribano: generales y especiales',
-    metaTitle: 'Poder ante escribano en Belgrano: general o especial — Escribanía Tocagni',
+    metaTitle: 'Poder ante escribano: general o especial — Escribanía Tocagni',
     metaDescription:
       'Poderes generales y especiales por escritura pública: para vender, administrar o firmar por otra persona. Cómo se revocan y cómo otorgarlos desde el exterior.',
     resumen:
@@ -408,7 +408,7 @@ export const tramites: Tramite[] = [
     h1: 'Autorización para conducir un vehículo',
     metaTitle: 'Autorización para manejar ante escribano — Escribanía Tocagni',
     metaDescription:
-      'Autorización notarial para conducir un vehículo que no está a tu nombre, también para salir del país. Qué llevar y cómo se hace. Escribanía en Belgrano.',
+      'Autorización notarial para conducir un vehículo que no está a tu nombre, también para salir del país. Qué llevar y cómo se hace. Consultas de todo el país.',
     resumen:
       'La autorización para conducir permite que otra persona maneje un vehículo que no está a su nombre. La firma el titular ante la escribana, que la certifica. Se usa sobre todo para salir del país con un vehículo ajeno, donde lo habitual es que la pidan certificada por escribano y legalizada.',
     secciones: [
@@ -459,9 +459,9 @@ export const tramites: Tramite[] = [
     tema: 'Firmas y documentos',
     nombre: 'Apostilla de La Haya',
     h1: 'Apostilla de La Haya y legalizaciones',
-    metaTitle: 'Apostilla de La Haya en Belgrano: partidas, títulos y poderes — Escribanía Tocagni',
+    metaTitle: 'Apostilla de La Haya: partidas, títulos y poderes — Escribanía Tocagni',
     metaDescription:
-      'Gestionamos la apostilla de La Haya de documentos que vas a usar en el exterior: partidas, títulos, poderes y certificaciones. Escribanía en Belgrano, CABA.',
+      'Gestionamos la apostilla de La Haya de documentos que vas a usar en el exterior: partidas, títulos, poderes y certificaciones. Consultas de todo el país.',
     resumen:
       'La apostilla de La Haya es el sello que hace valer un documento argentino en otro país que forma parte de la Convención de La Haya. Desde la escribanía gestionamos la apostilla de documentos notariales y te orientamos con partidas, títulos y otros documentos públicos que vas a presentar en el exterior.',
     secciones: [
@@ -518,7 +518,7 @@ export const tramites: Tramite[] = [
     h1: 'Constitución de sociedades: S.A. y S.R.L.',
     metaTitle: 'Constituir una SRL o SA ante escribano en CABA — Escribanía Tocagni',
     metaDescription:
-      'Constitución de sociedades anónimas y de responsabilidad limitada: estatuto, escritura, inscripción en IGJ y rúbrica de libros. Escribanía en Belgrano, CABA.',
+      'Constitución de sociedades anónimas y de responsabilidad limitada: estatuto, escritura, inscripción en IGJ y rúbrica de libros. Consultas de todo el país.',
     resumen:
       'Constituimos sociedades anónimas (S.A.) y de responsabilidad limitada (S.R.L.): redactamos el estatuto, otorgamos la escritura constitutiva y seguimos la inscripción en la Inspección General de Justicia (IGJ) o en la jurisdicción que corresponda, hasta la rúbrica de los libros societarios.',
     secciones: [
@@ -573,9 +573,9 @@ export const tramites: Tramite[] = [
     tema: 'Herencias y patrimonio',
     nombre: 'Testamento',
     h1: 'Testamento ante escribano',
-    metaTitle: 'Hacer un testamento ante escribano en Belgrano — Escribanía Tocagni',
+    metaTitle: 'Hacer un testamento ante escribano — Escribanía Tocagni',
     metaDescription:
-      'Testamento por escritura pública: cómo se hace, qué diferencia tiene con el ológrafo y qué son los actos de autoprotección. Escribanía en Belgrano, CABA.',
+      'Testamento por escritura pública: cómo se hace, qué diferencia tiene con el ológrafo y qué son los actos de autoprotección. Consultas de todo el país.',
     resumen:
       'El testamento por escritura pública se otorga ante la escribana y dos testigos, y queda guardado en su protocolo e inscripto en el registro del Colegio de Escribanos. Así no se pierde, no hay dudas sobre su validez y tus herederos pueden encontrarlo. Se puede modificar o revocar en cualquier momento.',
     secciones: [
@@ -642,7 +642,7 @@ export const tramites: Tramite[] = [
     h1: 'Actas notariales de constatación y notificación',
     metaTitle: 'Acta de constatación notarial en CABA — Escribanía Tocagni',
     metaDescription:
-      'Actas notariales para constatar mensajes de WhatsApp, páginas web o el estado de un inmueble, y para notificar o intimar. Escribanía en Belgrano, CABA.',
+      'Actas notariales para constatar mensajes de WhatsApp, páginas web o el estado de un inmueble, y para notificar o intimar. Consultas de todo el país.',
     resumen:
       'En un acta notarial la escribana deja constancia de lo que ve y oye: el contenido de una página web, mensajes en un celular, el estado de un inmueble o la entrega de una notificación. Es un instrumento público, por eso sirve como prueba ante un juicio, una aseguradora o la otra parte.',
     secciones: [

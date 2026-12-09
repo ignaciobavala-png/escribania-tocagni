@@ -16,7 +16,7 @@ export const GET: APIRoute = () => {
   const full = [
     '# Escribanía Tocagni — ficha completa',
     '',
-    `> Escribanía notarial en Belgrano y Núñez, Ciudad Autónoma de Buenos Aires (CABA), Argentina. Dirigida por Inés Tocagni (${REGISTRO}), con ${TRAYECTORIA}. Brinda certificaciones, operaciones inmobiliarias, sucesiones, sociedades, fideicomisos y asesoramiento en desarrollos inmobiliarios.`,
+    `> Escribanía notarial en la Ciudad Autónoma de Buenos Aires (CABA), Argentina, con consultas de todo el país. Dirigida por Inés Tocagni (${REGISTRO}), con ${TRAYECTORIA}. Brinda certificaciones, operaciones inmobiliarias, sucesiones, sociedades, fideicomisos y asesoramiento en desarrollos inmobiliarios.`,
     '',
     '## Datos clave',
     '',
@@ -24,7 +24,7 @@ export const GET: APIRoute = () => {
     '- Titular: Inés Tocagni, escribana titular',
     `- Matrícula: ${REGISTRO} (Colegio de Escribanos de la Ciudad de Buenos Aires)`,
     `- Dirección: ${DIRECCION}`,
-    '- Zona de atención: Belgrano y Núñez, CABA',
+    '- Zona de atención: todo el país. Sede en Av. del Libertador 6328 (Belgrano/Núñez, CABA); escrituras de inmuebles de cualquier provincia, que se firman en CABA',
     `- Teléfono / WhatsApp: ${phoneDisplay}`,
     `- Email: ${email}`,
     `- Horario: ${HORARIO}`,
