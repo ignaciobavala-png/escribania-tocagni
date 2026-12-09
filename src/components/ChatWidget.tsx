@@ -87,15 +87,13 @@ function bienvenida(tramite?: string) {
 }
 
 interface Props {
-  /** Preguntas frecuentes del estado inicial, provistas por el server (data/agente.ts). */
-  sugerencias: string[];
   /** Nombre del trámite si el widget está en su página (/tramites/<slug>/). */
   tramite?: string;
   /** Ruta -> nombre de las páginas del sitio, para el texto de los links (data/agente.ts). */
   paginas?: Record<string, string>;
 }
 
-export default function ChatWidget({ sugerencias, tramite, paginas }: Props) {
+export default function ChatWidget({ tramite, paginas }: Props) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   // Hay una conversación guardada de otra página: el lanzador dice "Continuar".
@@ -266,25 +264,6 @@ export default function ChatWidget({ sugerencias, tramite, paginas }: Props) {
                       </li>
                     ))}
                   </ol>
-
-                  {sugerencias.length > 0 && (
-                    <>
-                      <p className={`${etiqueta} text-neutral-400 mt-8 mb-3`}>Preguntas frecuentes</p>
-                      <ul className="space-y-2">
-                        {sugerencias.map((s) => (
-                          <li key={s}>
-                            <button
-                              type="button"
-                              onClick={() => enviar(s)}
-                              className="text-left text-base text-neutral-500 underline underline-offset-4 decoration-neutral-300 hover:text-primary hover:decoration-accent transition-colors"
-                            >
-                              {s}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
                 </div>
               ) : (
                 messages.map((m) => {

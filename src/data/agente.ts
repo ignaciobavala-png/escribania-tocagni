@@ -31,13 +31,6 @@ export const paginasDelSitio: Record<string, string> = {
   ...Object.fromEntries(tramites.map((t) => [urlTramite(t), t.nombre])),
 };
 
-// Preguntas que se ofrecen como atajos en el estado vacio del widget.
-export const preguntasSugeridas = [
-  '¿Necesito turno previo para ir?',
-  '¿Qué documentación necesito para certificar una firma?',
-  '¿Pueden ir a firmar a un domicilio?',
-];
-
 export function bloqueServicios(): string {
   const items = [...servicios, desarrollo].map(
     (s) => `${s.number}. ${s.title}: ${s.description}`,

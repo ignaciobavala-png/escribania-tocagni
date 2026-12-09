@@ -7,9 +7,9 @@ import Faq from '../components/Faq.astro';
 import Contacto from '../components/Contacto.astro';
 import Schema from '../components/Schema.astro';
 import ChatWidget from '../components/ChatWidget.tsx';
-// Las sugerencias se resuelven en el server y viajan como prop serializada:
+// Los nombres de página se resuelven en el server y viajan como prop serializada:
 // el system prompt (agente.ts) nunca entra al bundle del cliente.
-import { paginasDelSitio, preguntasSugeridas } from '../data/agente';
+import { paginasDelSitio } from '../data/agente';
 ---
 
 {/*
@@ -31,6 +31,6 @@ import { paginasDelSitio, preguntasSugeridas } from '../data/agente';
     <Contacto />
   </main>
 
-  <ChatWidget client:idle sugerencias={preguntasSugeridas} paginas={paginasDelSitio} />
+  <ChatWidget client:idle paginas={paginasDelSitio} />
   <Schema />
 </Layout>
